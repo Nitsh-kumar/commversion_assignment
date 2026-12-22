@@ -1,0 +1,7 @@
+# The design is light-only; without this, visitors in dark mode get near-white text on white.
+[theme]
+base = "light"
+primaryColor = "#126356"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f6f8f7"
+textColor = "#192f30"

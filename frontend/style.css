@@ -43,7 +43,7 @@
 .st-key-thread, [data-testid=stBottomBlockContainer] {max-width:775px;margin:auto}
 .st-key-thread {margin-top:48px;gap:22px}
 [data-testid=stChatMessage] {background:transparent;align-items:flex-start;padding:0;color:var(--ink)}
-[data-testid=stChatMessage] [data-testid=stText] {font:400 1.1rem/1.55 "Source Sans",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit}
+[data-testid=stChatMessage] [data-testid=stText] {font:400 1.1rem/1.55 "Source Sans",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)!important}
 [data-testid=stChatMessageAvatarCustom] {background:#e1efea;color:var(--pine)}
 [data-testid=stChatMessage]:has([aria-label="Chat message from user"]) {margin-left:auto;background:#e5f2ee;border-radius:18px;padding:10px 18px;max-width:83%;width:fit-content}
 [data-testid=stChatMessage]:has([aria-label="Chat message from user"])>div:first-child {display:none}
