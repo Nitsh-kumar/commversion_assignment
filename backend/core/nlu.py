@@ -42,6 +42,9 @@ _OVERRIDE_PATTERNS = re.compile(
     re.IGNORECASE,
 )
 
+_BARE_YES_NO = re.compile(r"\s*(yes|yeah|yep|no|nope|nah)[\s.!]*", re.IGNORECASE)
+_YES_NO_STEPS = {Step.SPECIFIC_PROPERTY, Step.E3_REASSIST}
+
 _OFF_TOPIC_PATTERNS = re.compile(
     r"\b(weather|write (me )?(a )?(python|code|script|poem|essay)|joke|capital of|recipe|stock price|bitcoin)\b",
     re.IGNORECASE,
@@ -256,7 +259,9 @@ def analyze_turn_with_llm(
     if _OVERRIDE_PATTERNS.search(user_message):
         return TurnAnalysisSchema(message_kind="rule_override"), TokenUsage()
 
-    if llm is None:
+    # A bare yes/no to a yes/no question is unambiguous, so don't spend an LLM call on it.
+    is_bare_answer = data.current_step in _YES_NO_STEPS and _BARE_YES_NO.fullmatch(user_message)
+    if llm is None or is_bare_answer:
         return heuristic_analyze_turn(user_message, data, catalog=catalog), TokenUsage()
 
     context = (

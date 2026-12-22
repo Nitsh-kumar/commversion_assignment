@@ -449,6 +449,15 @@ def advance_conversation(
     specific_query = extracted.specific_property_query
     phone_text = extracted.phone_text
     email_text = extracted.email_text
+    has_specific_property = extracted.has_specific_property
+    # NLU may report a plain "no" to "a specific property in mind?" as `yes_no` only.
+    if (
+        has_specific_property is None
+        and extracted.yes_no
+        and data.current_step == Step.SPECIFIC_PROPERTY
+        and not extracted.mind_change_target
+    ):
+        has_specific_property = extracted.yes_no == "yes"
 
     # Opportunistically store visitor name if provided at any early step
     if not data.visitor_name and extracted.visitor_name:
@@ -511,13 +520,13 @@ def advance_conversation(
             return FlowTurnResult(prompt_for_step(Step.BUY_OR_SELL, data), tools_used)
 
         if step == Step.SPECIFIC_PROPERTY:
-            if specific_query or extracted.has_specific_property is True:
+            if specific_query or has_specific_property is True:
                 data.current_step = Step.C1_ASK_PROPERTY
                 if specific_query:
                     continue
                 return FlowTurnResult(prompt_for_step(Step.C1_ASK_PROPERTY, data), tools_used)
 
-            if extracted.has_specific_property is False or listing_category in {"new_build", "resale"}:
+            if has_specific_property is False or listing_category in {"new_build", "resale"}:
                 data.current_step = Step.NEW_OR_RESALE
                 if listing_category in {"new_build", "resale"}:
                     continue

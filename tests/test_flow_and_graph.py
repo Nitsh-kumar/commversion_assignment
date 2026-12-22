@@ -5,10 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 import uuid
 
+import pytest
+
 from backend.core.config import Settings
 from backend.core.engine import AshcombeChatbot
-from backend.core.flow import Step
+from backend.core.flow import ConversationData, Step, TurnAnalysisSchema, advance_conversation
 from backend.core.knowledge_base import AgencyKnowledgeBase
+from backend.core.nlu import analyze_turn_with_llm
 from tests.test_validators_and_tools import DeterministicHashEmbeddings
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -316,3 +319,28 @@ def test_faq_retrieval_exception_falls_back_gracefully() -> None:
         assert "faq_rag" in tools_used
     finally:
         bot.kb.faq_rag.retrieve = original_retrieve  # type: ignore[method-assign]
+
+
+@pytest.mark.parametrize(
+    "answer, expected",
+    [("no", Step.NEW_OR_RESALE), ("yes", Step.C1_ASK_PROPERTY)],
+)
+def test_specific_property_accepts_yes_no_field_alone(answer: str, expected: Step) -> None:
+    """The live model often reports the answer in `yes_no` without `has_specific_property`."""
+    data = ConversationData(current_step=Step.SPECIFIC_PROPERTY, visitor_name="Sam", intent="buy")
+    advance_conversation(
+        data, TurnAnalysisSchema(yes_no=answer), answer, catalog=None, seller_coverage=None, settings=None
+    )
+    assert data.current_step == expected
+
+
+@pytest.mark.parametrize("message", ["No", "no.", "Yes!", " nope "])
+@pytest.mark.parametrize("step", [Step.SPECIFIC_PROPERTY, Step.E3_REASSIST])
+def test_bare_yes_no_skips_the_llm(message: str, step: Step) -> None:
+    class ExplodingLLM:
+        def complete_structured(self, *args, **kwargs):
+            raise AssertionError("LLM should not be called")
+
+    analysis, usage = analyze_turn_with_llm(ExplodingLLM(), message, ConversationData(current_step=step))
+    assert analysis.yes_no == ("yes" if "yes" in message.lower() else "no")
+    assert usage.total_tokens == 0
