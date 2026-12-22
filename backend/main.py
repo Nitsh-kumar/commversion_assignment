@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+import logging
 import threading
+import time
 from typing import Any, Callable
 import uuid
 
@@ -13,6 +15,14 @@ from pydantic import BaseModel, Field, field_validator
 
 from backend.core.config import get_settings
 from backend.core.engine import AshcombeChatbot
+from backend.core.storage import (
+    create_session_file_lock,
+    create_sqlite_checkpointer,
+    purge_expired_sessions,
+)
+
+logger = logging.getLogger(__name__)
+_PURGE_INTERVAL_SECONDS = 3600
 
 
 class StartSessionResponse(BaseModel):
@@ -41,9 +51,31 @@ class ChatResponse(BaseModel):
     trace: dict[str, Any]
 
 
+def _create_persistent_bot() -> AshcombeChatbot:
+    settings = get_settings()
+    if not settings.database_encryption_key:
+        logger.warning("DATABASE_ENCRYPTION_KEY is not set; chat sessions are stored unencrypted.")
+    saver = create_sqlite_checkpointer(settings.database_path, settings.database_encryption_key)
+
+    def purge_forever() -> None:
+        while True:
+            try:
+                purge_expired_sessions(saver, settings.session_retention_days)
+            except Exception:
+                logger.exception("Could not purge expired sessions; will retry.")
+            time.sleep(_PURGE_INTERVAL_SECONDS)
+
+    threading.Thread(target=purge_forever, name="session-purge", daemon=True).start()
+    return AshcombeChatbot(
+        settings=settings,
+        checkpointer=saver,
+        session_lock=create_session_file_lock(settings.database_path),
+    )
+
+
 def create_app(bot_factory: Callable[[], AshcombeChatbot] | None = None) -> FastAPI:
     """Create the FastAPI backend app backed by an injected or lazily initialized engine."""
-    factory = bot_factory or (lambda: AshcombeChatbot(use_llm=True))
+    factory = bot_factory or _create_persistent_bot
     bot_lock = threading.Lock()
     cached_bot: AshcombeChatbot | None = None
 
@@ -104,8 +136,11 @@ def create_app(bot_factory: Callable[[], AshcombeChatbot] | None = None) -> Fast
         bot = resolve_bot()
         if not bot.has_session(session_id):
             raise HTTPException(status_code=404, detail="Session not found")
+        messages, updated_at = bot.get_history(session_id)
         return {
             "session_id": session_id,
+            "messages": messages,
+            "updated_at": updated_at,
             "state": bot.get_state(session_id).to_dict(),
             "traces": [asdict(t) for t in bot.get_traces(session_id)],
         }

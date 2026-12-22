@@ -11,7 +11,13 @@ from backend.main import create_app
 from backend.core.config import Settings
 from backend.core.engine import AshcombeChatbot
 from backend.core.knowledge_base import AgencyKnowledgeBase
-from frontend.app import _mask_lead_state, resolve_backend_url
+from frontend.app import (
+    HISTORY_COOKIE,
+    _history_cookie_script,
+    _mask_lead_state,
+    _parse_history_cookie,
+    resolve_backend_url,
+)
 from frontend.client import ChatbotApiClient
 from tests.test_validators_and_tools import DeterministicHashEmbeddings
 
@@ -57,6 +63,9 @@ def test_frontend_http_client_talks_to_fastapi_backend() -> None:
     snap = client.get_session(sid)
     assert snap["session_id"] == sid
     assert len(snap["traces"]) == 1
+    assert [m["role"] for m in snap["messages"]] == ["assistant", "user", "assistant"]
+    assert snap["messages"][1]["content"] == "Alice"
+    assert snap["updated_at"]
 
 
 def test_resolve_backend_url_env_precedence(monkeypatch) -> None:
@@ -81,3 +90,12 @@ def test_mask_lead_state_masks_pii() -> None:
     assert masked["postcode"] == "SW3 3RB"
     assert masked["phone"] == "********0123"
     assert masked["email"] == "a***@example.com"
+
+
+def test_history_cookie_keeps_only_valid_unique_session_ids() -> None:
+    first, second = "a" * 32, "b" * 32
+    assert _parse_history_cookie(None) == []
+    assert _parse_history_cookie(f"{first}.{second}.{first}.'; alert(1).short") == [first, second]
+    script = _history_cookie_script([first, "'; alert(1)//", second])
+    assert f"{HISTORY_COOKIE}={first}.{second};" in script
+    assert "alert" not in script

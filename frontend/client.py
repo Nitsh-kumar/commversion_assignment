@@ -53,5 +53,5 @@ class ChatbotApiClient:
         )
 
     def get_session(self, session_id: str) -> dict[str, Any]:
-        """Fetch session state and turn traces via GET /sessions/{session_id}."""
+        """Fetch session messages, state, and turn traces via GET /sessions/{session_id}."""
         return self._request("GET", f"/sessions/{session_id}", timeout=15.0)

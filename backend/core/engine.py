@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 import threading
 import time
-from typing import Annotated, Any, TypedDict
+from typing import Annotated, Any, Callable, ContextManager, TypedDict
 
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -75,7 +75,7 @@ def estimate_cost_usd(model_name: str, prompt_tokens: int, completion_tokens: in
 
 
 class GraphState(TypedDict, total=False):
-    """LangGraph session state persisted per thread via MemorySaver."""
+    """LangGraph session state persisted per thread via the configured checkpointer."""
 
     messages: Annotated[list[AnyMessage], add_messages]
     flow_data: dict[str, Any]
@@ -101,6 +101,7 @@ class AshcombeChatbot:
         use_llm: bool = True,
         llm_adapter: LLMAdapter | None = None,
         checkpointer: BaseCheckpointSaver | None = None,
+        session_lock: Callable[[str], ContextManager[Any]] | None = None,
     ) -> None:
         self.settings = settings or get_settings()
         if kb is not None:
@@ -121,6 +122,8 @@ class AshcombeChatbot:
             self.llm_adapter = None
 
         self.checkpointer = checkpointer or MemorySaver()
+        # Injected when several processes share one checkpointer; otherwise locks are in-process.
+        self._session_lock = session_lock or self._get_session_lock
         self._locks_guard = threading.Lock()
         self._session_locks: dict[str, threading.Lock] = {}
         self.graph = self._build_graph()
@@ -264,7 +267,7 @@ class AshcombeChatbot:
 
     def start_session(self, session_id: str) -> str:
         """Initialize a new conversation thread and return the opening greeting."""
-        with self._get_session_lock(session_id):
+        with self._session_lock(session_id):
             return self._init_session_unlocked(session_id)
 
     def _init_session_unlocked(self, session_id: str) -> str:
@@ -290,7 +293,7 @@ class AshcombeChatbot:
     def chat(self, session_id: str, user_message: str) -> ChatTurnResult:
         """Process one user message for `session_id` and return reply, state, and trace."""
         config = {"configurable": {"thread_id": session_id}}
-        with self._get_session_lock(session_id):
+        with self._session_lock(session_id):
             if not self.has_session(session_id):
                 self._init_session_unlocked(session_id)
 
@@ -310,6 +313,19 @@ class AshcombeChatbot:
         if not snapshot or not snapshot.values:
             return ConversationData()
         return ConversationData.from_dict(snapshot.values.get("flow_data"))
+
+    def get_history(self, session_id: str) -> tuple[list[dict[str, str]], str | None]:
+        """Return the session's messages and the ISO timestamp of its last activity."""
+        config = {"configurable": {"thread_id": session_id}}
+        snapshot = self.graph.get_state(config)
+        messages = [
+            {
+                "role": "user" if isinstance(msg, HumanMessage) else "assistant",
+                "content": str(msg.content),
+            }
+            for msg in snapshot.values.get("messages", [])
+        ]
+        return messages, snapshot.created_at
 
     def get_traces(self, session_id: str) -> list[TurnTrace]:
         """Return all per-turn telemetry records for a session."""

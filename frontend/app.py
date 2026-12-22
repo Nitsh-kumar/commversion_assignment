@@ -6,6 +6,7 @@ from base64 import b64encode
 from datetime import datetime
 import os
 from pathlib import Path
+import re
 import sys
 
 from dotenv import load_dotenv
@@ -18,6 +19,9 @@ if str(_REPO_ROOT) not in sys.path:
 from frontend.client import ChatbotApiClient
 
 DEFAULT_BACKEND_URL = "http://localhost:8000"
+HISTORY_COOKIE = "ashcombe_chats"
+HISTORY_LIMIT = 20
+HISTORY_MAX_AGE_SECONDS = 30 * 24 * 60 * 60
 
 
 def resolve_backend_url() -> str:
@@ -41,6 +45,22 @@ def _mask_lead_state(state: dict[str, object]) -> dict[str, object]:
         prefix = local[0] if local else ""
         masked["email"] = f"{prefix}***@{domain}"
     return masked
+
+
+def _parse_history_cookie(value: str | None) -> list[str]:
+    """Return the well-formed session ids in the history cookie, most recent first."""
+    ids = [sid for sid in (value or "").split(".") if re.fullmatch(r"[0-9a-f]{32}", sid)]
+    return list(dict.fromkeys(ids))[:HISTORY_LIMIT]
+
+
+def _history_cookie_script(session_ids: list[str]) -> str:
+    """Return a script that remembers these sessions in the visitor's browser."""
+    value = ".".join(_parse_history_cookie(".".join(session_ids)))
+    return (
+        f"<script>document.cookie = '{HISTORY_COOKIE}={value}; path=/; "
+        f"max-age={HISTORY_MAX_AGE_SECONDS}; SameSite=Lax'"
+        " + (location.protocol === 'https:' ? '; Secure' : '');</script>"
+    )
 
 
 def _chat_title(chat: dict) -> str:
@@ -89,6 +109,30 @@ def render_app() -> None:
         }
         activate(sid)
 
+    def restore_chats():
+        remembered = _parse_history_cookie(st.context.cookies.get(HISTORY_COOKIE))
+        session.unloaded = []
+        for index, sid in enumerate(remembered):
+            try:
+                saved = client.get_session(sid)
+            except httpx.HTTPStatusError as exc:
+                if exc.response.status_code != 404:  # 404: deleted by the retention policy
+                    session.unloaded.append(sid)
+                continue
+            except httpx.HTTPError:
+                # Backend unreachable: keep the ids so a later refresh can restore them.
+                session.unloaded.extend(remembered[index:])
+                break
+            chats[sid] = {
+                "messages": saved["messages"],
+                "state": saved["state"],
+                "updated": datetime.fromisoformat(saved["updated_at"]).astimezone().replace(tzinfo=None),
+            }
+        if chats:
+            activate(max(chats, key=lambda k: chats[k]["updated"]))
+
+    if not chats:
+        restore_chats()
     if not chats:
         new_chat()
 
@@ -106,13 +150,19 @@ def render_app() -> None:
                     help=chat["updated"].strftime("%d %b, %H:%M"), width="stretch",
                     on_click=activate, args=(sid,),
                 )
-        st.caption("Chats are kept until you close or refresh this page.")
+        st.caption("Chats are kept in this browser for up to 30 days.")
 
     def artwork(name, alt=""):
         src = b64encode((assets / f"{name}.svg").read_bytes()).decode()
         st.html(f'<img class="{name}" alt="{alt}" src="data:image/svg+xml;base64,{src}">')
 
     artwork("brand", "Ashcombe &amp; Rowe Estates")
+    if chats:
+        recent = sorted(chats, key=lambda k: chats[k]["updated"], reverse=True)
+        st.html(
+            _history_cookie_script(recent + session.get("unloaded", [])),
+            unsafe_allow_javascript=True,
+        )
     if notice := session.pop("notice", None):
         st.warning(notice)
     if not chats:

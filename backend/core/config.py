@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     faq_max_l2_distance: float | None = Field(default=None, alias="FAQ_MAX_L2_DISTANCE")
 
     data_dir: Path = Field(default=ROOT_DIR / "data")
+    database_path: Path = Field(default=ROOT_DIR / "storage" / "chatbot.db", alias="DATABASE_PATH")
+    database_encryption_key: str = Field(default="", alias="DATABASE_ENCRYPTION_KEY")
+    session_retention_days: int = Field(default=30, alias="SESSION_RETENTION_DAYS")
     office_phone: str = "020 7946 0100"
     new_build_min_budget_gbp: int = 1_000_000
     max_property_matches: int = 5
