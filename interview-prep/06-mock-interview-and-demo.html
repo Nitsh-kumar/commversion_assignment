@@ -141,7 +141,7 @@ footer .credit{margin-top:.6rem}
 <p class="anchors"><a href="04-llm-rag-and-data.html#semantic-vs-structured">page 04</a></p></details>
 
 <details id="q9"><summary class="q">9. What do your tests actually prove?</summary>
-<div class="say">They prove the state machine, gates and plumbing are correct deterministically: every lane, each closing, multi-slot turns, interruptions, the HTTP contract and the frontend/backend boundary. Most run with the regex NLU and hash embeddings, so they're fast and free. A fake adapter proves the LLM seam: routing, token counting and fallback. They don't prove that the live model extracts real messages correctly. That needs a labelled evaluation, which I haven't built yet. Today the suite is 41 passed, 1 skipped, and the eval is 10 out of 10.</div>
+<div class="say">They prove the state machine, gates and plumbing are correct deterministically: every lane, each closing, multi-slot turns, interruptions, the HTTP contract and the frontend/backend boundary. Most run with the regex NLU and hash embeddings, so they're fast and free. A fake adapter proves the LLM seam: routing, token counting and fallback. They don't prove that the live model extracts real messages correctly. That needs a labelled evaluation, which I haven't built yet. Today the suite is 58 passed, 1 skipped, and the eval is 10 out of 10.</div>
 <div class="fu"><b>Follow-up:</b> Did they catch everything? <br><b>Answer:</b> No. Preparing for this, I found that a mind change replies with a validation error and the test only checks a keyword. I'd tighten it to an exact prompt.</div>
 <p class="anchors"><a href="05-tests-failures-and-production.html#test-kinds">Test kinds</a></p></details>
 
@@ -173,8 +173,8 @@ footer .credit{margin-top:.6rem}
 <p class="anchors"><a href="02-architecture-and-code-map.html#turntrace">TurnTrace</a></p></details>
 
 <details id="q15"><summary class="q">15. How would this scale to many concurrent visitors?</summary>
-<div class="say">Within one process, different sessions already run in parallel, because the endpoints are sync and run in FastAPI's threadpool, and each session has its own lock. The blockers are state and the LLM. MemorySaver is per process, so I'd move to a Postgres or Redis checkpointer before adding workers. Then the bottleneck is provider rate limits, so I'd add a concurrency limit, the circuit breaker, and maybe skip the LLM call for trivial turns like "yes" or a postcode, where the heuristic is reliable.</div>
-<div class="fu"><b>Follow-up:</b> What about the per-session lock across workers? <br><b>Answer:</b> It's process-local. With a shared store, I'd use optimistic versioning on the checkpoint, or sticky sessions.</div>
+<div class="say">Within one process, different sessions already run in parallel, because the endpoints are sync and run in FastAPI's threadpool, and each session has its own lock. Several workers on one machine also work, because sessions are in SQLite and a file lock keeps each session's turns in order. SQLite allows one writer at a time and can't be shared across machines, so I'd move to Postgres before adding a second machine. Then the bottleneck is provider rate limits, so I'd add a concurrency limit, the circuit breaker, and maybe skip the LLM call for trivial turns like "yes" or a postcode, where the heuristic is reliable.</div>
+<div class="fu"><b>Follow-up:</b> What about the per-session lock across workers? <br><b>Answer:</b> It's a file lock, so it covers every worker on one machine, and a test runs two engines against one database to check no turns are lost. Across machines I'd use a Postgres advisory lock or a version check on the checkpoint.</div>
 <p class="anchors"><a href="02-architecture-and-code-map.html#locks">Locks</a></p></details>
 
 <details id="q16"><summary class="q">16. Why split the frontend and backend so strictly?</summary>

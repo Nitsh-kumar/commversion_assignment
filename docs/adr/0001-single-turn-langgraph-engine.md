@@ -1,6 +1,6 @@
 # 0001: Single-Turn LangGraph Conversation Engine with Integrated Telemetry
 
-Status: accepted
+Status: accepted (the API's checkpointer was later changed by [ADR-0004](0004-sqlite-session-persistence.md))
 
 ## Context
 

@@ -17,6 +17,7 @@ backend/
 │   ├── validators.py      # Budget, postcode, phone, and email parsing
 │   ├── knowledge_base.py  # CSV ingestion, PropertyCatalog, SellerCoverageChecker, FaqRagIndex
 │   ├── llm.py             # LLMAdapter seam, LangChainLLMAdapter, embeddings, retries
+│   ├── storage.py         # SQLite sessions: encryption, retention, cross-worker locks
 │   ├── flow.py            # Deterministic A–E state machine & TurnAnalysisSchema
 │   ├── nlu.py             # Turn analysis, side-Q&A grounding, deterministic fallback
 │   └── engine.py          # AshcombeChatbot single-turn LangGraph engine & TurnTrace
@@ -32,7 +33,7 @@ frontend/
 ```mermaid
 flowchart TD
     UI[Streamlit Frontend<br/>frontend/app.py + ChatbotApiClient] -->|HTTP /sessions & /chat| API[FastAPI Backend<br/>backend/main.py]
-    API --> E[process_turn: Conversation Engine<br/>backend/core/engine.py + MemorySaver]
+    API --> E[process_turn: Conversation Engine<br/>backend/core/engine.py + SQLite checkpointer]
     E -->|1. Extract TurnAnalysisSchema| N[backend/core/nlu.py + LLMAdapter / Heuristic Fallback]
     E -->|2. Mid-Flow Interrupt or Mixed Turn| I[FAISS FAQ RAG or Property Lookup]
     E -->|3. Deterministic Lanes A-E| F[advance_conversation<br/>backend/core/flow.py + Tool Recording]
@@ -43,10 +44,11 @@ flowchart TD
 > - [ADR-0001: Single-Turn LangGraph Conversation Engine with Integrated Telemetry](docs/adr/0001-single-turn-langgraph-engine.md)
 > - [ADR-0002: Narrow LLM Adapter Seam at the Conversation Engine Edge](docs/adr/0002-narrow-llm-adapter-seam.md)
 > - [ADR-0003: Strict Backend (FastAPI) and Frontend (HTTP-Only Streamlit) Separation](docs/adr/0003-backend-frontend-http-separation.md)
+> - [ADR-0004: SQLite Session Persistence for the API](docs/adr/0004-sqlite-session-persistence.md)
 
 ### Why This Design?
 - **Strict Backend / Frontend Separation (`backend/` vs `frontend/`)**: The Streamlit frontend (`frontend/app.py`) has zero imports from `backend/` and communicates strictly over HTTP via `ChatbotApiClient` (`frontend/client.py`) to the FastAPI backend (`backend/main.py`).
-- **Deep Single-Turn Engine (`backend/core/engine.py`)**: A single LangGraph `process_turn` node backed by `MemorySaver` owns turn execution and `TurnTrace` telemetry, avoiding multi-node state serialization churn while recording `tools_used` right where lookups execute.
+- **Deep Single-Turn Engine (`backend/core/engine.py`)**: A single LangGraph `process_turn` node backed by a LangGraph checkpointer (SQLite for the API, in-memory for the CLI, eval, and tests) owns turn execution and `TurnTrace` telemetry, avoiding multi-node state serialization churn while recording `tools_used` right where lookups execute.
 - **Unified Knowledge Base (`backend/core/knowledge_base.py`)**: Owns CSV ingestion (via stdlib `csv`), single-pass postcode normalization, property matching, seller coverage, and FAISS FAQ retrieval behind one module.
 - **Narrow LLM Adapter Seam (`backend/core/llm.py`)**: `LangChainLLMAdapter` encapsulates `BaseChatModel` structured output, exponential-backoff retries (`call_with_retry`), and token-usage extraction behind `LLMAdapter`, so tests inject a lightweight `FakeLLMAdapter` without mocking LangChain internals.
 - **Deterministic State Machine (`backend/core/flow.py`)**: Pure Python transitions reproduce every node (`ASK_NAME`, `BUY_OR_SELL`, `SPECIFIC_PROPERTY`, `NEW_OR_RESALE`, `A1–A6`, `B1–B5`, `C1–C6`, `D1–D2`, `E1–E3`, `M1–M3`) from `flowchart.png`, consuming `TurnAnalysisSchema` without mutating it in-place. An LLM never decides whether a visitor qualifies or whether to ask for phone/email.
@@ -149,7 +151,7 @@ See `transcripts/` for verified conversations covering Lanes A, B, C, and D, inc
    - Phone validation accepts UK (`0...`, `+44...`) and international numbers (`+...`) with 10–15 digits.
    - Reassist (`E3 -> yes`) preserves `visitor_name`, `phone`, and `email` as required by the flowchart; if the visitor qualifies a second time in the same session, the bot confirms the kept contact details at `E3` rather than re-asking them.
 4. **Known Limitations:**
-   - `MemorySaver` stores session state in-memory per process; multi-worker production deployments require a persistent checkpointer (e.g. Postgres/Redis).
+   - The API stores session state in a SQLite file (`storage/chatbot.db`, override with `DATABASE_PATH`), so sessions survive restarts and page refreshes, and several workers on one machine can share them. Running on more than one machine needs a shared checkpointer and lock (e.g. Postgres); on Windows, run a single worker. Content is encrypted only when `DATABASE_ENCRYPTION_KEY` is set, and losing that key makes saved chats unreadable. Sessions idle for `SESSION_RETENTION_DAYS` (default 30) are deleted.
    - Property name matching uses normalized substring/token matching rather than phonetic fuzzy matching (`rapidfuzz`), so severe typos may trigger the `C1` retry prompt.
 
 ---
@@ -170,7 +172,7 @@ See `transcripts/` for verified conversations covering Lanes A, B, C, and D, inc
 - **Input Validation:** Strict regex/format checks on budgets, UK postcodes, phones, and emails; unguessable UUID session IDs.
 
 ### What Would Be Added With More Time
-- **Persistent Checkpointer & CRM Webhook:** PostgreSQL-backed LangGraph checkpointer (`langgraph-checkpoint-postgres`) and an idempotent CRM handoff queue (e.g., HubSpot/Salesforce) triggered only when `qualified == True` and `E2` completes.
-- **PII Redaction & GDPR Lifecycle:** Mask phone/email before sending to external LLM observability tools (Langfuse/LangSmith) and implement automated retention/deletion endpoints (`privacy@ashcombe-rowe.example`).
+- **Shared Checkpointer & CRM Webhook:** PostgreSQL-backed LangGraph checkpointer (`langgraph-checkpoint-postgres`) and an idempotent CRM handoff queue (e.g., HubSpot/Salesforce) triggered only when `qualified == True` and `E2` completes.
+- **PII Redaction & GDPR Lifecycle:** Mask phone/email before sending to external LLM observability tools (Langfuse/LangSmith) and add on-request deletion endpoints (`privacy@ashcombe-rowe.example`).
 - **Rate Limiting, Auth & Moderation:** Per-IP/session token-bucket rate limiting on FastAPI (`slowapi`), input length caps, and WAF/bot protection.
 - **Live Inventory Sync:** Scheduled sync or database-backed repository instead of static CSVs so `under_offer`/`sold` transitions reflect real-time negotiator updates.
