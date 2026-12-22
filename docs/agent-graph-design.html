@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the conversation graph works</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172a35;
+      --muted: #526570;
+      --line: #d7e1e4;
+      --paper: #f5f8f7;
+      --card: #fff;
+      --blue: #eaf3fa;
+      --green: #e9f5ee;
+      --gold: #fff5dc;
+      --purple: #f2edfa;
+      --red: #fff0ed;
+      --accent: #176b63;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    header {
+      background: #153d49;
+      color: white;
+      padding: 2rem max(1rem, calc((100% - 1040px) / 2));
+    }
+    header p { color: #d4e5e8; max-width: 76ch; margin-bottom: 0; }
+    main { max-width: 1040px; margin: auto; padding: 1.2rem 1rem 3rem; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.15; margin: 0; }
+    h2 { margin: 2.4rem 0 .6rem; padding-top: .5rem; border-top: 1px solid var(--line); }
+    h3 { margin: .2rem 0 .4rem; font-size: 1.05rem; }
+    p, li { max-width: 82ch; }
+    a { color: #075f77; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    code { background: #edf1f2; border-radius: 4px; padding: .08rem .28rem; font-size: .9em; }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #10232c;
+      color: #e8f3f5;
+      border-radius: 10px;
+      padding: 1rem;
+      line-height: 1.5;
+    }
+    .lede { font-size: 1.08rem; }
+    .note, .caution {
+      padding: .8rem 1rem;
+      border-left: 4px solid var(--accent);
+      background: var(--green);
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+    }
+    .caution { border-color: #b7791f; background: var(--gold); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .8rem; }
+    .card, .node, .stage, .lane {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      padding: .8rem 1rem;
+    }
+    .card p, .stage p, .lane p { margin: .35rem 0; color: var(--muted); }
+    .diagram {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+    .path, .inside, .split, .states {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: .55rem;
+      flex-wrap: wrap;
+    }
+    .turn-path {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1fr);
+      gap: .3rem;
+    }
+    .turn-path .node { min-width: 0; padding: .65rem; }
+    .node, .stage { flex: 1 1 150px; }
+    .node b, .stage b { display: block; }
+    .node small, .stage small { color: var(--muted); }
+    .node.start, .node.end { background: var(--green); border-color: #8db9a0; }
+    .node.main { background: var(--blue); border: 2px solid #6b9db7; }
+    .stage.nlu { background: var(--blue); }
+    .stage.interrupt { background: var(--purple); }
+    .stage.flow { background: var(--green); }
+    .stage.reply { background: var(--gold); }
+    .stage.trace { background: #eef1f3; }
+    .arrow { align-self: center; color: var(--muted); font-weight: 800; }
+    .nested {
+      margin-top: 1rem;
+      border: 2px dashed #7b9ba8;
+      border-radius: 10px;
+      padding: .8rem;
+      background: #f8fbfc;
+    }
+    .nested > strong { display: block; margin-bottom: .6rem; text-align: center; }
+    .split { margin-top: .7rem; }
+    .split .stage { min-width: 190px; }
+    .lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: .7rem; }
+    .lane h3 { font-size: .98rem; }
+    .lane.a { background: var(--blue); }
+    .lane.b { background: var(--green); }
+    .lane.c { background: var(--purple); }
+    .lane.d { background: var(--gold); }
+    .lane.e { background: #edf5f2; }
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      background: #e6eef0;
+      color: #31525e;
+      padding: .12rem .5rem;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+    table { border-collapse: collapse; width: 100%; background: white; font-size: .92rem; }
+    th, td { padding: .65rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #eaf0f1; }
+    tr:last-child td { border-bottom: 0; }
+    .priority { white-space: nowrap; font-weight: 750; color: #176b63; }
+    .sources { font-size: .9rem; color: var(--muted); }
+    footer { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 2rem; color: var(--muted); }
+    @media (max-width: 640px) {
+      .arrow { width: 100%; text-align: center; transform: rotate(90deg); }
+      .path, .inside { flex-direction: column; }
+      .node, .stage { flex-basis: auto; }
+      th, td { padding: .45rem; }
+    }
+    @media (max-width: 900px) {
+      .turn-path { display: flex; flex-direction: column; }
+    }
+    @media print {
+      body { background: white; }
+      header { background: white; color: black; padding: 1rem 0; }
+      header p { color: #333; }
+      main { max-width: none; padding: 0; }
+      .diagram, .card, .lane { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How this conversation graph works</h1>
+    <p>A visual guide to the current single-node LangGraph design, the conversation state machine inside it, why the design was chosen, and what to strengthen before production.</p>
+  </header>
+
+  <main>
+    <p class="lede"><strong>In one sentence:</strong> LangGraph runs one <em>process this message</em> node per user turn; regular Python inside that node interprets the message, handles side questions, advances the deterministic conversation flow, and builds the response.</p>
+
+    <div class="note"><strong>Two different graphs are involved.</strong> The LangGraph orchestration graph has one node: <code>START → process_turn → END</code>. The business conversation flow has many states (name, buyer/seller, budget, postcode, and so on), represented by <code>Step</code> values and advanced by <code>advance_conversation</code>. A conversation state is not automatically a LangGraph node.</div>
+
+    <h2>1. One turn, end to end</h2>
+    <p>A request to <code>/chat</code> calls <code>AshcombeChatbot.chat</code>. It identifies the session with a <code>thread_id</code>, invokes the graph with the new human message, then returns the assistant reply, updated flow state, and turn trace.</p>
+
+    <div class="diagram" role="img" aria-label="End-to-end sequence from visitor message through the single LangGraph node and back to the visitor">
+      <div class="path turn-path">
+        <div class="node start"><b>Visitor</b><small>Sends one message</small></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><b>HTTP /chat</b><small>Checks session and calls the engine</small></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><b>chat(...)</b><small>Locks this session and invokes the graph</small></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node start"><b>START</b><small>Load checkpointed thread state</small></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node main"><b>process_turn</b><small>One graph node handles this turn</small></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node end"><b>END</b><small>Return updated state</small></div>
+      </div>
+
+      <div class="nested">
+        <strong>Inside <code>process_turn</code> — these are function stages, not separate graph nodes</strong>
+        <div class="inside">
+          <div class="stage nlu"><b>1 · Read &amp; analyze</b><small>Find latest HumanMessage. Extract intent and slots using structured LLM output, or heuristic fallback.</small></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="stage interrupt"><b>2 · Resolve side question</b><small>Answer FAQ/property questions; handle off-topic and rule-override messages.</small></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="stage flow"><b>3 · Advance flow if applicable</b><small>Validate fields, apply business rules, update ConversationData; may advance multiple steps.</small></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="stage reply"><b>4 · Compose reply</b><small>Combine side answer and flow prompt when needed; mixed turns can do both.</small></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="stage trace"><b>5 · Return &amp; trace</b><small>Append AIMessage, updated flow_data, and TurnTrace with latency, tokens, cost estimate, and tools.</small></div>
+        </div>
+      </div>
+    </div>
+
+    <p>The interruption and flow stages are not always mutually exclusive. For example, a visitor can answer the current question and ask an FAQ in the same message. The engine can answer the FAQ and advance the flow, then combine both parts in one reply. A pure FAQ should leave the current conversation step in place.</p>
+    <p class="sources">Source: <a href="../backend/main.py">backend/main.py</a> · <a href="../backend/core/engine.py">backend/core/engine.py</a> · <a href="../backend/core/nlu.py">backend/core/nlu.py</a></p>
+
+    <h2>2. The business flow inside the node</h2>
+    <p>The flow is a deterministic state machine. The LLM (when enabled) proposes structured interpretation; Python validates and decides which state transition is allowed. Some transitions can happen in one turn when a message supplies several valid answers.</p>
+    <div class="lanes">
+      <div class="lane"><h3>Start</h3><p><code>ASK_NAME → BUY_OR_SELL</code>, then identify the visitor's route.</p></div>
+      <div class="lane a"><h3>Lane A · New-build buyer</h3><p>Budget → postcode → search. Enforce the configured minimum budget.</p></div>
+      <div class="lane b"><h3>Lane B · Resale buyer</h3><p>Budget → postcode → search resale inventory.</p></div>
+      <div class="lane c"><h3>Lane C · Specific property</h3><p>Look up or disambiguate a property → budget when needed → continue to a buyer search.</p></div>
+      <div class="lane d"><h3>Lane D · Seller</h3><p>Postcode → check seller coverage.</p></div>
+      <div class="lane e"><h3>Lane E · Contact &amp; close</h3><p>Qualified visitors provide phone/email; then end or ask whether they need more help.</p></div>
+    </div>
+    <div class="diagram">
+      <div class="states">
+        <div class="node start"><b>ASK_NAME</b><small>Collect identity</small></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><b>BUY_OR_SELL</b><small>Choose route</small></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><b>A / B / C / D</b><small>Qualify and validate</small></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><b>Lane E</b><small>Capture contact only after qualifying</small></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node end"><b>ENDED</b><small>Complete or disqualify</small></div>
+      </div>
+    </div>
+    <p class="caution"><strong>Important distinction:</strong> the small flow above is a conceptual map, not the exact edge list of the LangGraph. Actual business transitions and gates are in <code>advance_conversation</code>; the LangGraph itself has no separate node for each lane.</p>
+    <p class="sources">Source: <a href="../backend/core/flow.py">backend/core/flow.py</a> · the <code>Step</code> enum and <code>advance_conversation</code> function.</p>
+
+    <h2>3. Why choose one LangGraph node?</h2>
+    <p>The accepted design decision records that the earlier implementation had four graph nodes: <code>analyze_turn</code>, <code>handle_interrupt</code>, <code>advance_flow</code>, and <code>compose_response</code>. Those nodes passed serialized state between them. The decision was to keep LangGraph for per-session checkpointing, but bring turn orchestration and telemetry into one engine turn implementation.</p>
+    <div class="grid">
+      <article class="card">
+        <span class="badge">Advantages</span>
+        <ul>
+          <li>One stable graph boundary per user message; the rest of the flow can change without altering graph-state schema or callers.</li>
+          <li>Less intermediate-state serialization and fewer graph transitions to maintain.</li>
+          <li>Telemetry is recorded where lookups actually happen, rather than guessed from the state before execution.</li>
+          <li>The business rules remain ordinary Python and are testable without running an elaborate graph.</li>
+          <li>LangGraph still supplies thread-keyed checkpointing and state retrieval.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <span class="badge">Costs / limitations</span>
+        <ul>
+          <li>Graph visualizations show only the wrapper, not the internal routing and failure points.</li>
+          <li>Stage-level retry, pause/resume, streaming, and timing are harder to express at graph level.</li>
+          <li>An exception inside the node can fail the whole turn; stage-specific recovery needs explicit code.</li>
+          <li>The engine method can grow into a large orchestration function unless internal responsibilities stay well-factored.</li>
+          <li>Checkpointing occurs at the graph boundary; internal stage progress is not a separately resumable checkpoint.</li>
+        </ul>
+      </article>
+    </div>
+    <p class="sources">Documented rationale: <a href="adr/0001-single-turn-langgraph-engine.md">ADR 0001 · Single-turn LangGraph engine</a>.</p>
+
+    <h2>4. One node vs separate nodes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Concern</th><th>Current: one graph node</th><th>Separate graph nodes</th><th>Practical guidance</th></tr></thead>
+        <tbody>
+          <tr><td>Clarity of graph</td><td>Simple outer graph; details are inside Python functions.</td><td>Stages and conditional routes are visible in graph tooling.</td><td>Split when graph-level visibility or routing is a real operational need.</td></tr>
+          <tr><td>State plumbing</td><td>One node returns the updated state at the end of the turn.</td><td>Every boundary needs a clear input/output contract and state update rules.</td><td>Keep state small and typed; avoid passing duplicate derived data.</td></tr>
+          <tr><td>Testing</td><td>Easy to test helpers and end-to-end turns; less direct graph-stage testing.</td><td>Stages can be tested independently, but integration paths multiply.</td><td>Test rules as pure functions; add graph integration tests for meaningful routes.</td></tr>
+          <tr><td>Retries and recovery</td><td>Explicitly implemented around internal calls; graph cannot resume an internal stage.</td><td>Can apply policy at selected node boundaries and resume from checkpoints.</td><td>Place boundaries around independent, retryable side effects—not every tiny step.</td></tr>
+          <tr><td>Side effects / telemetry</td><td>Recorded by helper functions while the action is performed.</td><td>Can be isolated and observed per node.</td><td>Capture actual tool results and errors at their source either way.</td></tr>
+          <tr><td>Best fit</td><td>Compact, deterministic workflow with simple per-turn checkpointing.</td><td>Long-running, highly branched, approval-based, or independently recoverable workflow.</td><td>Start simple; add graph nodes when a concrete requirement justifies them.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>5. What to consider when designing the flow</h2>
+    <div class="grid">
+      <article class="card"><h3>Truth and safety</h3><p>Keep eligibility gates, validation, and qualification in deterministic code. Treat the LLM's structured extraction as a proposal that can be wrong, not as the authority that approves a lead.</p></article>
+      <article class="card"><h3>State ownership</h3><p>Separate durable conversation state (<code>ConversationData</code>), message history, and per-turn extraction (<code>TurnAnalysisSchema</code>). Define which stage is allowed to update which fields.</p></article>
+      <article class="card"><h3>Interruptions</h3><p>Decide whether an FAQ pauses the flow or is mixed with a valid answer. Preserve the current step on a pure interruption; test both interruption types.</p></article>
+      <article class="card"><h3>Atomicity &amp; idempotency</h3><p>Decide what happens on retries and duplicate submissions. A repeated request must not create duplicate leads or repeat irreversible actions.</p></article>
+      <article class="card"><h3>Failure behavior</h3><p>Bound model and retrieval latency. Make fallback behavior safe and visible to monitoring; a plausible reply must not hide that extraction fell back.</p></article>
+      <article class="card"><h3>Observability</h3><p>Measure end-to-end latency and useful stage timings, fallback rate, tool outcomes, tokens, costs, and flow completion—without logging unnecessary personal data.</p></article>
+      <article class="card"><h3>Privacy &amp; retention</h3><p>Messages and flow state can contain phone numbers, emails, and other personal data. Set access, encryption, retention, deletion, and consent policies before real users.</p></article>
+      <article class="card"><h3>Test strategy</h3><p>Cover each lane, transitions, invalid inputs, mixed turns, interruptions, model misclassification, concurrency, retries, and persistence. Separate deterministic rule tests from model-quality evaluation.</p></article>
+    </div>
+
+    <h2>6. Production hardening, in a sensible order</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Priority</th><th>Change</th><th>Why it matters here</th></tr></thead>
+        <tbody>
+          <tr><td class="priority">P0 · Before real traffic</td><td>Replace process-local <code>MemorySaver</code> with a supported durable shared checkpointer; define TTL, backup, migration, and recovery behavior.</td><td>Current in-memory sessions do not survive a process restart and are not shared across worker processes.</td></tr>
+          <tr><td class="priority">P0 · Before real traffic</td><td>Protect session access; add input size limits, rate limits, and a cross-worker concurrency/idempotency strategy.</td><td>The current lock dictionary serializes turns only inside one process; session identifiers and visitor input need production controls.</td></tr>
+          <tr><td class="priority">P0 · Before real traffic</td><td>Document and implement personal-data encryption, least-privilege access, retention/deletion, and safe logging.</td><td>Checkpointed messages and flow state can include contact details.</td></tr>
+          <tr><td class="priority">P1 · Operability</td><td>Emit structured per-stage spans and outcome metrics; record NLU source (LLM vs fallback), tool success/failure, model version, and correlation ID.</td><td>The existing turn trace captures overall latency, token usage, estimated cost, steps, and tool names, but not stage timing or whether NLU used fallback.</td></tr>
+          <tr><td class="priority">P1 · Reliability</td><td>Set per-call timeouts and bounded retries; add circuit-breaking and an explicit degraded-mode policy; separate liveness from readiness.</td><td>Users need a predictable response when the LLM, embedding service, or knowledge source is unavailable.</td></tr>
+          <tr><td class="priority">P1 · Data quality</td><td>Use a versioned, refreshable source of truth for property listings and coverage; include data version/freshness in diagnostics.</td><td>Stale listing status can produce incorrect property answers or qualification.</td></tr>
+          <tr><td class="priority">P1 · Quality gates</td><td>Run a labelled, representative NLU/retrieval evaluation and track field accuracy, routing errors, groundedness, and business outcomes.</td><td>Passing deterministic tests does not establish that a live model will interpret real messages correctly.</td></tr>
+          <tr><td class="priority">P2 · When justified</td><td>Split only meaningful stages—e.g. analyze, route, side-answer, flow-advance, compose—into graph nodes with explicit conditional edges.</td><td>This adds graph visibility and recovery points, but also state contracts and more integration paths. Adopt it when observability, retry, streaming, or pause/resume requirements need it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>7. A reasonable next graph—not one node per question</h2>
+    <p>If production requirements call for more graph visibility, use a small number of stage boundaries. Keep the buyer/seller questions as business states in the deterministic flow unless they need independent orchestration behavior.</p>
+    <div class="diagram">
+      <div class="path">
+        <div class="node start"><b>START</b><small>Load session state</small></div><div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><b>Analyze</b><small>Typed intent + slots</small></div><div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><b>Route</b><small>Policy / interruption / flow?</small></div>
+      </div>
+      <div class="split">
+        <div class="stage interrupt"><b>Side-answer node</b><small>FAQ or property lookup with bounded retries</small></div>
+        <div class="stage flow"><b>Advance-flow node</b><small>Deterministic business transitions and validation</small></div>
+      </div>
+      <div class="path" style="margin-top:.7rem">
+        <div class="node"><b>Compose &amp; trace</b><small>Combine output, record outcomes</small></div><div class="arrow" aria-hidden="true">→</div>
+        <div class="node end"><b>END</b><small>Persist turn state</small></div>
+      </div>
+    </div>
+    <p class="caution"><strong>Do not parallelize side-answer and flow mutation blindly.</strong> The current flow mutates <code>ConversationData</code>. If two graph branches run concurrently, give them isolated inputs and define how outputs are merged; otherwise use explicit sequential edges for mixed turns.</p>
+    <p>Keep the current one-node graph if it meets the product’s needs. A multi-node version is not automatically more reliable: retries must be idempotent, state updates must merge correctly, and graph checkpoints may persist sensitive data. Improve persistence, telemetry, tests, and operational controls first; introduce graph nodes to solve a specific visibility or recovery problem.</p>
+
+    <h2>Code and decision record</h2>
+    <ul>
+      <li><a href="../backend/core/engine.py">Conversation engine</a> — graph construction, turn execution, checkpointing, locks, and trace.</li>
+      <li><a href="../backend/core/nlu.py">NLU and side-question handling</a> — structured extraction and heuristic fallback.</li>
+      <li><a href="../backend/core/flow.py">Conversation state machine</a> — step enum and deterministic transitions.</li>
+      <li><a href="adr/0001-single-turn-langgraph-engine.md">ADR 0001</a> — accepted rationale and alternatives considered.</li>
+      <li><a href="adr/0002-narrow-llm-adapter-seam.md">ADR 0002</a> — why the LLM adapter is kept behind a narrow interface.</li>
+    </ul>
+    <footer><p>This guide describes the repository’s current design and distinguishes observed implementation details from production recommendations. The diagrams are explanatory, not generated from the runtime graph.</p></footer>
+  </main>
+</body>
+</html>

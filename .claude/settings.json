@@ -1,0 +1,5 @@
+{
+  "enabledPlugins": {
+    "job-interview-and-meeting-preparation@anthropic-plugin-directory": true
+  }
+}

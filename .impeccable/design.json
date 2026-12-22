@@ -1,0 +1,18 @@
+{
+  "colors": {
+    "ink": "#192f30",
+    "pine": "#126356",
+    "line": "#dbe5e2",
+    "secondary": "#566967",
+    "canvas": "#ffffff",
+    "history": "#f6f8f7"
+  },
+  "typography": {
+    "display": "Source Serif",
+    "body": "Source Sans"
+  },
+  "spacing": {
+    "sidebar": "300px",
+    "composer": "710px"
+  }
+}

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview briefing: Ashcombe &amp; Rowe lead-qualification chatbot · Commversion interview prep</title>
+<style>
+:root{--ink:#1d232b;--muted:#5a6573;--line:#dfe3e8;--bg:#fbfbf9;--card:#fff;--accent:#1f5f8b;--accent2:#7a4b9c;--code:#f2f4f7;--warn:#9a3b12}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header.top{position:sticky;top:0;z-index:5;background:#16324a;color:#fff;padding:.4rem 1rem .5rem;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+header.top nav{display:flex;flex-wrap:wrap;gap:.25rem .9rem}
+header.top nav a{color:#cfe3f4;text-decoration:none;font-weight:600;font-size:.92rem;padding:.15rem 0}
+header.top nav a[aria-current=page]{color:#fff;border-bottom:2px solid #ffd479}
+header.top .snap{margin:.25rem 0 0;font-size:.75rem;color:#b9cbdb;word-break:break-all}
+header.top .snap code{background:none;color:#ffd479;padding:0}
+main{max-width:1080px;margin:0 auto;padding:1.2rem 1rem 2rem}
+h1{font-size:1.75rem;line-height:1.2;margin:.6rem 0 .3rem}
+h2{font-size:1.3rem;margin:2rem 0 .5rem;padding-top:.4rem;border-top:1px solid var(--line)}
+h3{font-size:1.07rem;margin:1.3rem 0 .4rem}
+h2,h3{scroll-margin-top:5rem}
+p,li{max-width:78ch}
+.lede{color:var(--muted);font-size:1.02rem}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:.86em;background:var(--code);padding:.05em .3em;border-radius:3px}
+pre{background:#0f1720;color:#e6edf3;padding:.8rem 1rem;border-radius:6px;overflow-x:auto;font-size:.82rem;line-height:1.45;max-width:100%}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+a.src{text-decoration:none;border-bottom:1px dotted var(--accent);white-space:normal}
+a.src code{background:#e8f0f7;color:#0e4467}
+a.src .loc{font-size:.78em;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:.08rem .4rem;border-radius:999px;vertical-align:.1em;white-space:nowrap}
+.tag.v{background:#e3f1e6;color:#1d6b33}.tag.t{background:#e2eefb;color:#1b4f86}.tag.o{background:#dff4f4;color:#0f6464}
+.tag.s{background:#eef0f3;color:#46505c}.tag.i{background:#fff3d9;color:#8a5a00}.tag.p{background:#f1e6fa;color:#69358f}
+.tag.c{background:#fde7e1;color:#9a3b12}.tag.g{background:#fbe2e6;color:#9b1c35}
+.table-wrap{overflow-x:auto;margin:.6rem 0 1rem;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border-bottom:1px solid var(--line);padding:.45rem .55rem;text-align:left;vertical-align:top}
+th{background:#f3f5f8;font-weight:650;position:sticky;top:0}
+tr:last-child td{border-bottom:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;margin:.8rem 0}
+.say{background:#fffdf3;border-left:4px solid #e0b43a;padding:.7rem 1rem;border-radius:0 8px 8px 0;margin:.8rem 0}
+.say::before{content:"Say it";display:block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a6a00;margin-bottom:.2rem}
+.warn{background:#fff4f0;border-left:4px solid var(--warn);padding:.6rem 1rem;border-radius:0 8px 8px 0;margin:.8rem 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:.9rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:.55rem 0;padding:.2rem .9rem}
+details[open]{padding-bottom:.7rem}
+summary{cursor:pointer;font-weight:650;padding:.45rem 0}
+summary .q{font-weight:650}
+details .fu{border-top:1px dashed var(--line);margin-top:.6rem;padding-top:.5rem}
+details .fu b{color:var(--accent2)}
+.anchors{font-size:.85rem;color:var(--muted)}
+ol.path li,ul.tight li{margin:.2rem 0}
+/* static diagrams */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:.35rem;margin:.8rem 0}
+.flow .box{background:#fff;border:1.5px solid #8aa6bf;border-radius:8px;padding:.45rem .6rem;font-size:.82rem;min-width:120px;flex:1 1 120px}
+.flow .box b{display:block;font-size:.86rem}
+.flow .box small{color:var(--muted)}
+.flow .arrow{align-self:center;color:#6b7c8d;font-weight:700}
+.flow .box.dec{border-color:#d5a021;background:#fffaf0}
+.flow .box.end{border-color:#c0392b;background:#fdf0ef}
+.flow .box.ok{border-color:#2e7d4f;background:#eef8f1}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.6rem;margin:.8rem 0}
+.lane{border-radius:8px;padding:.6rem .7rem;font-size:.82rem;border:1px solid}
+.lane h4{margin:0 0 .3rem;font-size:.9rem}
+.lane.a{background:#eef4fc;border-color:#9bb8de}.lane.b{background:#ecf7f4;border-color:#8fc9b8}
+.lane.c{background:#f4f0fa;border-color:#b9a5d8}.lane.d{background:#fdf7ea;border-color:#e0c381}
+.lane.e{background:#eef8f0;border-color:#93c9a3}
+.stack{display:flex;flex-direction:column;gap:.3rem;margin:.8rem 0}
+.stack .layer{border:1.5px solid #8aa6bf;border-radius:8px;padding:.5rem .7rem;background:#fff;font-size:.85rem}
+.stack .down{text-align:center;color:#6b7c8d;font-size:.8rem}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:1rem;max-width:1080px;margin:0 auto}
+footer .credit{margin-top:.6rem}
+@media (max-width:640px){h1{font-size:1.4rem}th,td{padding:.35rem}.flow .arrow{transform:rotate(90deg);width:100%;text-align:center}}
+@media print{
+  header.top{position:static;background:none;color:#000;box-shadow:none;border-bottom:1px solid #999}
+  header.top nav{display:none}
+  header.top .snap,header.top .snap code{color:#000}
+  body{background:#fff;font-size:10.5pt}
+  main{max-width:none;padding:0}
+  a.src{border:none;color:#000}
+  pre{background:#f4f4f4;color:#000;border:1px solid #ccc;white-space:pre-wrap}
+  details{border:1px solid #ccc;break-inside:avoid}
+  h2{break-after:avoid}
+  .table-wrap{overflow:visible;border:none}
+  th{position:static}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <nav aria-label="Study guide pages"><a href="index.html" aria-current="page">Briefing</a><a href="01-problem-and-approach.html">01 Requirements</a><a href="02-architecture-and-code-map.html">02 Architecture</a><a href="03-flow-and-live-walkthroughs.html">03 Walkthroughs</a><a href="04-llm-rag-and-data.html">04 LLM &amp; RAG</a><a href="05-tests-failures-and-production.html">05 Tests &amp; Prod</a><a href="06-mock-interview-and-demo.html">06 Mock &amp; Demo</a></nav>
+  <p class="snap">Reference snapshot <code>c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379</code> (main, c9801a2) · Ashcombe &amp; Rowe Estates lead-qualification chatbot</p>
+</header>
+<main>
+<h1 id="top">Interview briefing: Ashcombe &amp; Rowe lead-qualification chatbot</h1>
+<p class="lede">Your Commversion take-home, read from the reference snapshot. Start with the spoken answers, then use the cram or rehearsal path. Every claim links to the exact commit, so you can open the source during screen sharing.</p>
+
+<div class="warn"><b>Before you walk in: three things to know.</b>
+<ol class="tight">
+<li><b>Mind-change replies show a validation error.</b> "Actually I'd rather look at resale instead" moves to <code>B1_ASK_BUDGET</code>, but the reply is "Sorry, I didn't catch a valid budget amount…" instead of a clean budget question. The existing test passes because it only checks that the word "postcode" or "budget" appears. <span class="tag o">Observed run</span> <a href="03-flow-and-live-walkthroughs.html#mindchange">Details</a></li>
+<li><b>A phone number typed at the budget step ends the chat.</b> "07700 900222" at A1 parses as £900,222 and closes with M1. <span class="tag o">Observed run</span> <a href="03-flow-and-live-walkthroughs.html#boundaries">Details</a></li>
+<li><b>The API always uses a live LLM.</b> <code>create_app()</code> defaults to <code>AshcombeChatbot(use_llm=True)</code>, so the Streamlit demo needs a provider key and makes real calls. Only the CLI and eval have <code>--offline</code>. <span class="tag v">Verified in code</span> <a href="06-mock-interview-and-demo.html#demo">Demo plan</a></li>
+</ol>
+Raise the first two yourself as "things I'd fix next" before an interviewer finds them.</div>
+
+<h2 id="pitch">30-second pitch</h2>
+<div class="say">I built a lead-qualification chatbot for a prime estate agent. It follows their flowchart exactly: buyers of new-builds, resales or one specific property, and sellers, across five lanes. It asks for a phone number and email only once someone actually qualifies. The core idea is a strict split. An LLM only interprets each message into a typed schema. Plain Python decides every rule: the £1m new-build floor, available-only listings, and seller postcode coverage. So a clever prompt can't talk the bot into qualifying someone. It runs as FastAPI with a thin Streamlit client, and a test suite plus a ten-scenario eval checks every lane and closing offline.</div>
+
+<h2 id="arch90">90-second architecture</h2>
+<div class="say">One visitor message is one turn. The Streamlit UI has no backend imports; it calls FastAPI over HTTP. <code>/chat</code> hands the message to <code>AshcombeChatbot.chat</code>, which takes a per-session lock and invokes a one-node LangGraph graph. The MemorySaver checkpointer keys state by <code>thread_id</code>, which is just the session id.<br><br>
+Inside that node, <code>_execute_turn</code> does four things in order. First, NLU turns the message into a <code>TurnAnalysisSchema</code>: message kind plus slots like budget or postcode. The LLM produces it through a narrow adapter, and a regex heuristic takes over if the LLM fails. Second, if the message is a side question, it answers from FAISS over the FAQ CSV or from an exact property lookup. Third, if the message answers the current step, <code>advance_conversation</code> runs the deterministic state machine. It validates input, applies the gates, and can move through several steps in one turn. Fourth, it composes the reply, resumes the prompt for the current step, and records a <code>TurnTrace</code> with steps, latency, tokens and the tools used.<br><br>
+Three data paths: semantic retrieval for paraphrased FAQs, exact tabular filtering for price and availability, and set membership for seller postcodes. The point is that similarity search is fine for "are you open Sundays", but you can't use it to decide whether £1.2m is within budget.</div>
+<p class="anchors">Evidence: <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/main.py#L89-L100" target="_blank" rel="noopener"><code>chat_endpoint</code> <span class="loc">backend/main.py:89-100</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L290-L304" target="_blank" rel="noopener"><code>AshcombeChatbot.chat</code> <span class="loc">backend/core/engine.py:290-304</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L174-L225" target="_blank" rel="noopener"><code>_execute_turn</code> <span class="loc">backend/core/engine.py:174-225</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/nlu.py#L249-L277" target="_blank" rel="noopener"><code>analyze_turn_with_llm</code> <span class="loc">backend/core/nlu.py:249-277</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L427-L787" target="_blank" rel="noopener"><code>advance_conversation</code> <span class="loc">backend/core/flow.py:427-787</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/knowledge_base.py#L176-L210" target="_blank" rel="noopener"><code>PropertyCatalog.search_for_buyer</code> <span class="loc">backend/core/knowledge_base.py:176-210</span></a></p>
+
+<h2 id="walkthrough">Two-minute answer: "Walk me through your assignment"</h2>
+<div class="say"><b>Problem.</b> Ashcombe &amp; Rowe only deal in homes from £1m upward for new-builds, and they only cover certain seller postcodes. Their negotiators shouldn't spend time on leads that can never convert, and visitors shouldn't hand over contact details just to be turned away. The brief was a flowchart: start, then lanes A to D for new-build, resale, specific property and seller, then lane E for contact capture, plus three polite closings, M1, M2 and M3. At any step the visitor can ask an FAQ or a property question and then carry on.<br><br>
+<b>Approach.</b> I treated the flowchart as a state machine, not as a prompt. Each box is a <code>Step</code> enum value, and <code>advance_conversation</code> is pure Python. The LLM's only job is to fill a Pydantic schema: what kind of message this is and which slots it carries. Python owns every decision. Is the budget at least £1m? Are any new-builds listed at this postcode? Is one available within budget? Is the seller's postcode covered? Only after a yes do we move into lane E and ask for a phone number.<br><br>
+<b>Example.</b> A visitor wants a new-build. At the budget question they ask, "What are the Chelsea branch opening hours?" The NLU classifies that as an FAQ, FAISS retrieves the Chelsea hours entry, and the reply gives the hours and then repeats the budget question. The step doesn't move. If instead they write "£1.5m, and what are the Chelsea hours?", that's a mixed turn: the reply answers the hours, records the budget, and moves on to asking for the postcode. With postcode SW3 3RB the catalog returns two available apartments under £1.5m, and only then do we ask for a phone number.<br><br>
+<b>Verification.</b> There are unit tests for the parsers and lookups, end-to-end tests per lane, tests with a fake LLM adapter so routing is exercised without a provider, and HTTP tests through the real client. The ten-scenario eval script runs offline and asserts the final step, qualification and closing code. Today it passes 10 of 10, and pytest gives 41 passed with 1 skipped.<br><br>
+<b>Trade-off.</b> The deterministic core makes rule compliance testable, but it only applies rules correctly to whatever was understood. If the LLM extracts the wrong slot, Python will faithfully run the wrong branch. My offline tests use the heuristic NLU, not the real model. So the next thing I'd build is a labelled extraction eval against the live provider, plus persistence so sessions survive a restart.</div>
+<p class="anchors">Example evidence: [[eval.py:27-49|SCENARIOS[0] Lane A + FAQ|EvalScenario]] · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_e2e_comprehensive.py#L92-L109" target="_blank" rel="noopener"><code>test_mixed_turn_answers_step_and_looks_up_named_property</code> <span class="loc">tests/test_e2e_comprehensive.py:92-109</span></a> · run results on <a href="05-tests-failures-and-production.html#runs">page 05</a>.</p>
+
+<h2 id="top5q">Five highest-priority questions</h2>
+<ol>
+<li><b>Why is the LLM not allowed to decide qualification?</b> <a href="06-mock-interview-and-demo.html#q1">Answer</a> · <a href="04-llm-rag-and-data.html#grounding">Prompt vs code enforcement</a></li>
+<li><b>Why LangGraph for a single node?</b> <a href="02-architecture-and-code-map.html#why-one-node">Answer</a></li>
+<li><b>How do pure and mixed interruptions differ, and how does the flow resume?</b> <a href="03-flow-and-live-walkthroughs.html#w-faq">Pure</a> · <a href="03-flow-and-live-walkthroughs.html#w-mixed">Mixed</a></li>
+<li><b>What does your test suite actually prove, and what doesn't it?</b> <a href="05-tests-failures-and-production.html#test-kinds">Answer</a></li>
+<li><b>What breaks first in production?</b> <a href="05-tests-failures-and-production.html#failure-modes">Failure modes</a> · <a href="05-tests-failures-and-production.html#top3">First three changes</a></li>
+</ol>
+
+<h2 id="top5fn">Five functions to find while screen sharing</h2>
+<div class="table-wrap"><table>
+<tr><th>#</th><th>Open this</th><th>What to point at</th></tr>
+<tr><td>1</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L174-L225" target="_blank" rel="noopener"><code>AshcombeChatbot._execute_turn</code> <span class="loc">backend/core/engine.py:174-225</span></a></td><td>NLU, then interrupt, then flow, then compose. Show the two sets <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L43" target="_blank" rel="noopener"><code>_INTERRUPT_KINDS</code> <span class="loc">backend/core/engine.py:43</span></a> and <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L50" target="_blank" rel="noopener"><code>_FLOW_ADVANCING_KINDS</code> <span class="loc">backend/core/engine.py:50</span></a>: <code>mixed_answer_and_question</code> is in both.</td></tr>
+<tr><td>2</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L427-L787" target="_blank" rel="noopener"><code>advance_conversation</code> <span class="loc">backend/core/flow.py:427-787</span></a></td><td>The bounded <code>for _ in range(8)</code> loop for multi-slot turns, the A1 floor at <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L552" target="_blank" rel="noopener"><code>budget &amp;lt; new_build_min_budget_gbp</code> <span class="loc">backend/core/flow.py:552</span></a> and the E1/E2 saves.</td></tr>
+<tr><td>3</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/knowledge_base.py#L176-L210" target="_blank" rel="noopener"><code>PropertyCatalog.search_for_buyer</code> <span class="loc">backend/core/knowledge_base.py:176-210</span></a></td><td><code>has_any_at_postcode</code> (M2) vs available within budget (M3).</td></tr>
+<tr><td>4</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/nlu.py#L249-L277" target="_blank" rel="noopener"><code>analyze_turn_with_llm</code> <span class="loc">backend/core/nlu.py:249-277</span></a></td><td>Regex override pre-check, the state-only context string, structured output, and the heuristic fallback on any exception.</td></tr>
+<tr><td>5</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L274-L290" target="_blank" rel="noopener"><code>_enter_lane_e</code> <span class="loc">backend/core/flow.py:274-290</span></a></td><td>The only place that sets <code>qualified = True</code> and the step to E1/E2/E3. It's called from three qualifying branches.</td></tr>
+</table></div>
+
+<h2 id="cram15">15-minute cram path</h2>
+<ol class="path">
+<li>(2 min) Say the <a href="#pitch">30-second pitch</a> and the <a href="#walkthrough">2-minute answer</a> out loud once.</li>
+<li>(3 min) <a href="03-flow-and-live-walkthroughs.html#lane-map">Lane map</a> and the <a href="03-flow-and-live-walkthroughs.html#closings">M1/M2/M3 table</a>.</li>
+<li>(3 min) <a href="02-architecture-and-code-map.html#why-one-node">Why LangGraph for one node</a> and <a href="02-architecture-and-code-map.html#three-states">GraphState vs ConversationData vs TurnAnalysisSchema</a>.</li>
+<li>(2 min) <a href="04-llm-rag-and-data.html#decision-table">LLM decision table</a> and <a href="04-llm-rag-and-data.html#misclassify">wrong-but-valid extraction</a>.</li>
+<li>(3 min) <a href="05-tests-failures-and-production.html#top3">First three production changes</a> and <a href="05-tests-failures-and-production.html#one-more-day">"one more day"</a>.</li>
+<li>(2 min) Skim the <a href="06-mock-interview-and-demo.html#q-challenges">pointed design challenges</a>.</li>
+</ol>
+
+<h2 id="rehearse45">45-minute rehearsal path</h2>
+<ol class="path">
+<li>(5 min) <a href="01-problem-and-approach.html#evidence">Requirements evidence table</a> and <a href="01-problem-and-approach.html#interpretation">flowchart interpretations</a>.</li>
+<li>(5 min) <a href="01-problem-and-approach.html#sequence">Build sequence</a> and <a href="01-problem-and-approach.html#approach-answer">"how I approached it"</a>. Fix anything marked "needs my confirmation".</li>
+<li>(8 min) <a href="02-architecture-and-code-map.html#chat-trace">Trace one /chat request</a> with the source open, then <a href="02-architecture-and-code-map.html#langgraph-options">the three design options</a>.</li>
+<li>(10 min) <a href="03-flow-and-live-walkthroughs.html#w-faq">All walkthroughs</a>, especially <a href="03-flow-and-live-walkthroughs.html#w-c5">C5</a>, <a href="03-flow-and-live-walkthroughs.html#e3">E3 reassist</a> and <a href="03-flow-and-live-walkthroughs.html#boundaries">boundaries</a>.</li>
+<li>(7 min) <a href="04-llm-rag-and-data.html#faq-rag">The three data paths</a> and <a href="04-llm-rag-and-data.html#followups">RAG follow-ups</a>.</li>
+<li>(5 min) <a href="05-tests-failures-and-production.html#test-map">Test map</a> and <a href="05-tests-failures-and-production.html#failure-modes">failure modes</a>.</li>
+<li>(5 min) Run the <a href="06-mock-interview-and-demo.html#demo">5-minute demo</a> once for real, offline CLI first.</li>
+</ol>
+
+<h2 id="numbers">Numbers you can quote (all grounded)</h2>
+<div class="table-wrap"><table>
+<tr><th>Fact</th><th>Value</th><th>Source</th></tr>
+<tr><td>Data</td><td>47 FAQs · 247 listings (172 available, 33 under offer, 42 sold; 138 new-build, 109 resale) · 100 seller postcodes</td><td>CSV row counts, checked today <span class="tag o">Observed run</span></td></tr>
+<tr><td>Tests</td><td>41 passed, 1 skipped (Gemini live test), exit 0, ~55 s</td><td><a href="05-tests-failures-and-production.html#runs">Run log</a> <span class="tag o">Observed run</span></td></tr>
+<tr><td>Eval</td><td>10/10 scenarios offline, exit 0</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/scripts/eval.py#L185-L226" target="_blank" rel="noopener"><code>run_eval</code> <span class="loc">backend/scripts/eval.py:185-226</span></a> <span class="tag o">Observed run</span></td></tr>
+<tr><td>Offline turn latency</td><td>~1.5–3 ms flow-only; ~19–25 ms with a local MiniLM FAQ lookup</td><td>TurnTrace from today's offline runs on this laptop <span class="tag o">Observed run</span>. Not representative of live LLM turns.</td></tr>
+<tr><td>LLM calls per turn</td><td>1 structured NLU call, plus 1 synthesis call if a side question hits data; 0 if the regex override pre-check fires</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/nlu.py#L249-L277" target="_blank" rel="noopener"><code>analyze_turn_with_llm</code> <span class="loc">backend/core/nlu.py:249-277</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/nlu.py#L280" target="_blank" rel="noopener"><code>answer_side_question</code> <span class="loc">backend/core/nlu.py:280</span></a> <span class="tag v">Verified in code</span></td></tr>
+<tr><td>Live tokens / cost</td><td><b>No measured figures in the repo.</b> Test token counts (105, 70) are fake-adapter constants.</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_e2e_comprehensive.py#L57" target="_blank" rel="noopener"><code>FakeLLMAdapter.complete_structured</code> <span class="loc">tests/test_e2e_comprehensive.py:57</span></a> <span class="tag g">Gap / mismatch</span></td></tr>
+</table></div>
+
+</main>
+<footer>
+  <p>Evidence links are pinned to commit <code>c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379</code> and open on GitHub. Labels:
+  <span class="tag v">Verified in code</span> <span class="tag t">Covered by a test</span>
+  <span class="tag o">Observed run</span> <span class="tag s">Source inspection</span>
+  <span class="tag i">Inferred rationale</span> <span class="tag p">Proposed improvement</span>
+  <span class="tag c">Needs my confirmation</span> <span class="tag g">Gap / mismatch</span>.
+  All visitor names, phones and emails are synthetic repo fixtures.</p>
+  <p class="credit">Created by Blane Warrene, blanewarrene.com</p>
+</footer>
+<script>
+/* print: open every collapsible answer */
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>{d.dataset.wasOpen=d.open;d.open=true}));
+window.addEventListener('afterprint',()=>document.querySelectorAll('details').forEach(d=>{d.open=d.dataset.wasOpen==='true'}));
+</script>
+</body>
+</html>

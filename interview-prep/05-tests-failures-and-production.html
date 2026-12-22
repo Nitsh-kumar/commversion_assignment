@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Tests, failure modes and production trade-offs · Commversion interview prep</title>
+<style>
+:root{--ink:#1d232b;--muted:#5a6573;--line:#dfe3e8;--bg:#fbfbf9;--card:#fff;--accent:#1f5f8b;--accent2:#7a4b9c;--code:#f2f4f7;--warn:#9a3b12}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header.top{position:sticky;top:0;z-index:5;background:#16324a;color:#fff;padding:.4rem 1rem .5rem;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+header.top nav{display:flex;flex-wrap:wrap;gap:.25rem .9rem}
+header.top nav a{color:#cfe3f4;text-decoration:none;font-weight:600;font-size:.92rem;padding:.15rem 0}
+header.top nav a[aria-current=page]{color:#fff;border-bottom:2px solid #ffd479}
+header.top .snap{margin:.25rem 0 0;font-size:.75rem;color:#b9cbdb;word-break:break-all}
+header.top .snap code{background:none;color:#ffd479;padding:0}
+main{max-width:1080px;margin:0 auto;padding:1.2rem 1rem 2rem}
+h1{font-size:1.75rem;line-height:1.2;margin:.6rem 0 .3rem}
+h2{font-size:1.3rem;margin:2rem 0 .5rem;padding-top:.4rem;border-top:1px solid var(--line)}
+h3{font-size:1.07rem;margin:1.3rem 0 .4rem}
+h2,h3{scroll-margin-top:5rem}
+p,li{max-width:78ch}
+.lede{color:var(--muted);font-size:1.02rem}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:.86em;background:var(--code);padding:.05em .3em;border-radius:3px}
+pre{background:#0f1720;color:#e6edf3;padding:.8rem 1rem;border-radius:6px;overflow-x:auto;font-size:.82rem;line-height:1.45;max-width:100%}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+a.src{text-decoration:none;border-bottom:1px dotted var(--accent);white-space:normal}
+a.src code{background:#e8f0f7;color:#0e4467}
+a.src .loc{font-size:.78em;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:.08rem .4rem;border-radius:999px;vertical-align:.1em;white-space:nowrap}
+.tag.v{background:#e3f1e6;color:#1d6b33}.tag.t{background:#e2eefb;color:#1b4f86}.tag.o{background:#dff4f4;color:#0f6464}
+.tag.s{background:#eef0f3;color:#46505c}.tag.i{background:#fff3d9;color:#8a5a00}.tag.p{background:#f1e6fa;color:#69358f}
+.tag.c{background:#fde7e1;color:#9a3b12}.tag.g{background:#fbe2e6;color:#9b1c35}
+.table-wrap{overflow-x:auto;margin:.6rem 0 1rem;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border-bottom:1px solid var(--line);padding:.45rem .55rem;text-align:left;vertical-align:top}
+th{background:#f3f5f8;font-weight:650;position:sticky;top:0}
+tr:last-child td{border-bottom:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;margin:.8rem 0}
+.say{background:#fffdf3;border-left:4px solid #e0b43a;padding:.7rem 1rem;border-radius:0 8px 8px 0;margin:.8rem 0}
+.say::before{content:"Say it";display:block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a6a00;margin-bottom:.2rem}
+.warn{background:#fff4f0;border-left:4px solid var(--warn);padding:.6rem 1rem;border-radius:0 8px 8px 0;margin:.8rem 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:.9rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:.55rem 0;padding:.2rem .9rem}
+details[open]{padding-bottom:.7rem}
+summary{cursor:pointer;font-weight:650;padding:.45rem 0}
+summary .q{font-weight:650}
+details .fu{border-top:1px dashed var(--line);margin-top:.6rem;padding-top:.5rem}
+details .fu b{color:var(--accent2)}
+.anchors{font-size:.85rem;color:var(--muted)}
+ol.path li,ul.tight li{margin:.2rem 0}
+/* static diagrams */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:.35rem;margin:.8rem 0}
+.flow .box{background:#fff;border:1.5px solid #8aa6bf;border-radius:8px;padding:.45rem .6rem;font-size:.82rem;min-width:120px;flex:1 1 120px}
+.flow .box b{display:block;font-size:.86rem}
+.flow .box small{color:var(--muted)}
+.flow .arrow{align-self:center;color:#6b7c8d;font-weight:700}
+.flow .box.dec{border-color:#d5a021;background:#fffaf0}
+.flow .box.end{border-color:#c0392b;background:#fdf0ef}
+.flow .box.ok{border-color:#2e7d4f;background:#eef8f1}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.6rem;margin:.8rem 0}
+.lane{border-radius:8px;padding:.6rem .7rem;font-size:.82rem;border:1px solid}
+.lane h4{margin:0 0 .3rem;font-size:.9rem}
+.lane.a{background:#eef4fc;border-color:#9bb8de}.lane.b{background:#ecf7f4;border-color:#8fc9b8}
+.lane.c{background:#f4f0fa;border-color:#b9a5d8}.lane.d{background:#fdf7ea;border-color:#e0c381}
+.lane.e{background:#eef8f0;border-color:#93c9a3}
+.stack{display:flex;flex-direction:column;gap:.3rem;margin:.8rem 0}
+.stack .layer{border:1.5px solid #8aa6bf;border-radius:8px;padding:.5rem .7rem;background:#fff;font-size:.85rem}
+.stack .down{text-align:center;color:#6b7c8d;font-size:.8rem}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:1rem;max-width:1080px;margin:0 auto}
+footer .credit{margin-top:.6rem}
+@media (max-width:640px){h1{font-size:1.4rem}th,td{padding:.35rem}.flow .arrow{transform:rotate(90deg);width:100%;text-align:center}}
+@media print{
+  header.top{position:static;background:none;color:#000;box-shadow:none;border-bottom:1px solid #999}
+  header.top nav{display:none}
+  header.top .snap,header.top .snap code{color:#000}
+  body{background:#fff;font-size:10.5pt}
+  main{max-width:none;padding:0}
+  a.src{border:none;color:#000}
+  pre{background:#f4f4f4;color:#000;border:1px solid #ccc;white-space:pre-wrap}
+  details{border:1px solid #ccc;break-inside:avoid}
+  h2{break-after:avoid}
+  .table-wrap{overflow:visible;border:none}
+  th{position:static}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <nav aria-label="Study guide pages"><a href="index.html">Briefing</a><a href="01-problem-and-approach.html">01 Requirements</a><a href="02-architecture-and-code-map.html">02 Architecture</a><a href="03-flow-and-live-walkthroughs.html">03 Walkthroughs</a><a href="04-llm-rag-and-data.html">04 LLM &amp; RAG</a><a href="05-tests-failures-and-production.html" aria-current="page">05 Tests &amp; Prod</a><a href="06-mock-interview-and-demo.html">06 Mock &amp; Demo</a></nav>
+  <p class="snap">Reference snapshot <code>c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379</code> (main, c9801a2) · Ashcombe &amp; Rowe Estates lead-qualification chatbot</p>
+</header>
+<main>
+<h1 id="top">05 · Tests, failure modes and production trade-offs</h1>
+<p class="lede">What the evidence proves, what it doesn't, and the first three things I'd change before real visitors use it.</p>
+
+<h2 id="test-map">Test map</h2>
+<div class="table-wrap"><table>
+<tr><th>File</th><th>Key tests</th><th>What it demonstrates</th><th>Execution kind</th></tr>
+<tr><td><code>tests/test_api.py</code></td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_api.py#L18" target="_blank" rel="noopener"><code>test_fastapi_session_and_chat</code> <span class="loc">tests/test_api.py:18</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_api.py#L54" target="_blank" rel="noopener"><code>test_fastapi_bot_factory_runs_once_under_concurrent_requests</code> <span class="loc">tests/test_api.py:54</span></a></td><td>Routes, 404/422 contract, trace persistence, lazy singleton under concurrency</td><td>Heuristic NLU, hash embeddings, injected <code>bot_factory</code>, FastAPI <code>TestClient</code></td></tr>
+<tr><td><code>tests/test_frontend_client.py</code></td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_frontend_client.py#L22" target="_blank" rel="noopener"><code>test_frontend_has_zero_backend_imports</code> <span class="loc">tests/test_frontend_client.py:22</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_frontend_client.py#L38" target="_blank" rel="noopener"><code>test_frontend_http_client_talks_to_fastapi_backend</code> <span class="loc">tests/test_frontend_client.py:38</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_frontend_client.py#L62" target="_blank" rel="noopener"><code>test_resolve_backend_url_env_precedence</code> <span class="loc">tests/test_frontend_client.py:62</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_frontend_client.py#L71" target="_blank" rel="noopener"><code>test_mask_lead_state_masks_pii</code> <span class="loc">tests/test_frontend_client.py:71</span></a></td><td>ADR-0003 boundary (AST), real client against real routes, env precedence, display masking</td><td>Static analysis + in-process HTTP</td></tr>
+<tr><td><code>tests/test_flow_and_graph.py</code></td><td>13 tests: lanes A/B/C/D, M1, disambiguation and retry, C5 reuse, mid-flow FAQ, mind change, validation reprompts, override, terminal mixed turn, parsing-error fallback, E3, C1 mixed, FAQ exception</td><td>The flowchart, end to end through <code>AshcombeChatbot.chat</code></td><td>Heuristic NLU + <code>DeterministicHashEmbeddings</code> (not semantic)</td></tr>
+<tr><td><code>tests/test_e2e_comprehensive.py</code></td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_e2e_comprehensive.py#L32" target="_blank" rel="noopener"><code>FakeLLMAdapter</code> <span class="loc">tests/test_e2e_comprehensive.py:32</span></a> routing · first-message Lane C · mixed property turn · seller multi-slot · property side question · under-offer→B2 · reassist keeps contacts · real-embedding out-of-domain · adapter retries/tokens · CLI in-process and subprocess · embedding cache · Gemini e2e (skipped)</td><td>LLM seam behaviour without a provider, adapter internals with stubs, CLI entry, one real-embedding check</td><td>Mixed: fake adapter, stub chat model, local MiniLM (1 test), live Gemini (skip unless configured)</td></tr>
+<tr><td><code>tests/test_validators_and_tools.py</code></td><td>Budget, postcode, phone and email parsing · catalog M2/M3 data facts · lookup and disambiguation · coverage · FAQ retrieval · cache id</td><td>Pure functions and data facts the flow relies on</td><td>Unit</td></tr>
+<tr><td><code>backend/scripts/eval.py</code></td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/scripts/eval.py#L26-L182" target="_blank" rel="noopener"><code>SCENARIOS (10)</code> <span class="loc">backend/scripts/eval.py:26-182</span></a>: A+FAQ, M1, M2, M3, B&lt;£1m, B all-sold M3, C available+reassist, C sold→A3, D M2, override→M1</td><td>Final <code>current_step</code>, <code>qualified</code>, <code>closing_code</code> + required substrings per turn</td><td>Default heuristic NLU with <b>real</b> configured embeddings; <code>--llm</code> uses the live provider</td></tr>
+</table></div>
+
+<h2 id="test-kinds">What kind of evidence each run gives</h2>
+<div class="grid3">
+<div class="card"><h3>Heuristic execution</h3><p>Proves the <b>state machine and gates</b> for messages the regex NLU understands. This is most tests and the default eval. It doesn't prove the LLM path classifies the same messages the same way.</p></div>
+<div class="card"><h3>Fake adapter / stub model</h3><p>Proves the <b>seam</b>: given these schemas or errors, routing, token summing (105 + 70 = 175), retry-on-429 and fallback work. The schemas are scripted, so it says nothing about model quality.</p></div>
+<div class="card"><h3>Real provider</h3><p><b>No passing evidence in the repo.</b> The Gemini test is skipped without a key, and <code>eval --llm</code> output isn't committed. The transcripts have 0 tokens and ms latencies, so they were generated offline. <span class="tag g">Gap / mismatch</span> <span class="tag c">Needs my confirmation</span> Have you run <code>eval --llm</code>? If so, what score?</p></div>
+</div>
+<div class="say">My tests prove the business rules and the plumbing deterministically. They're fast, free and repeatable. They don't prove the live model's extraction quality. I'd measure that separately, with a labelled set and per-field scores, because mixing the two makes CI flaky and still doesn't tell you which part failed.</div>
+
+<h2 id="runs">Runs made for this guide (today, reference snapshot, Windows, project venv)</h2>
+<div class="table-wrap"><table>
+<tr><th>Command</th><th>Exit</th><th>Result</th><th>Notes</th></tr>
+<tr><td><code>python -m pytest -q -p no:cacheprovider</code></td><td><b>0</b></td><td><b>41 passed, 1 skipped</b>, 2 warnings, 55.4 s</td><td>Skip = <code>test_gemini_embeddings_e2e_faq_and_out_of_domain</code> (local embeddings configured). Warnings: <code>langchain-community</code> deprecation (FAISS import); Starlette TestClient <code>timeout</code> argument. Run with <code>LANGSMITH_TRACING=false</code>. <span class="tag o">Observed run</span></td></tr>
+<tr><td><code>python -m backend.scripts.eval</code></td><td><b>0</b></td><td><b>10/10 passed (100.0%)</b>, about 24 s including model load</td><td>Heuristic NLU, local MiniLM with the cached FAQ vectors. No chat-model calls. <span class="tag o">Observed run</span></td></tr>
+<tr><td>Scripted walkthroughs (11 conversations) via <code>AshcombeChatbot(use_llm=False)</code></td><td>0</td><td>The traces on <a href="03-flow-and-live-walkthroughs.html#w-faq">page 03</a></td><td>Found the mind-change reprompt and phone-as-budget M1. <span class="tag o">Observed run</span></td></tr>
+<tr><td>Not run</td><td>—</td><td><code>eval --llm</code>, uvicorn + Streamlit, live <code>/chat</code></td><td>No live or billable calls, by instruction.</td></tr>
+</table></div>
+
+<h2 id="eval-vs-quality">Eval assertions vs a quality measurement plan</h2>
+<div class="table-wrap"><table>
+<tr><th></th><th>Current eval</th><th>Quality plan <span class="tag p">Proposed improvement</span></th></tr>
+<tr><td>Question</td><td>"Does this script end in the right state?"</td><td>"How often do real messages get understood and answered correctly?"</td></tr>
+<tr><td>Inputs</td><td>10 hand-written, mostly terse turns</td><td>Hundreds of realistic, varied messages (paraphrases, typos, mixed turns, injections)</td></tr>
+<tr><td>Metric</td><td>Binary pass/fail + substrings</td><td>Per-field extraction accuracy, <code>message_kind</code> confusion matrix, retrieval recall@k and false-accept rate, groundedness of synthesised answers, funnel rates (qualified %, M1/M2/M3 %, drop-off step)</td></tr>
+<tr><td>Weakness</td><td>Substring checks can pass on wrong replies (the mind-change test passes on an error message)</td><td>Needs labelling effort; run nightly, not per commit</td></tr>
+</table></div>
+
+<h2 id="failure-modes">Failure-mode table</h2>
+<div class="table-wrap"><table>
+<tr><th>Trigger</th><th>Current behaviour</th><th>Impact</th><th>Evidence</th><th>Next step</th></tr>
+<tr><td>Process restart, or more than one uvicorn worker</td><td>Sessions live in a per-process <code>MemorySaver</code>. After a restart, or when a request hits another worker, <code>/chat</code> returns 404. The UI silently starts a new session with a notice.</td><td>Visitor restarts mid-funnel; lead lost</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L123" target="_blank" rel="noopener"><code>MemorySaver()</code> <span class="loc">backend/core/engine.py:123</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/frontend/app.py#L106-L112" target="_blank" rel="noopener"><code>404 → new session</code> <span class="loc">frontend/app.py:106-112</span></a></td><td>Postgres or Redis checkpointer passed into <code>checkpointer=</code>; sessions with TTL <span class="tag p">Proposed improvement</span></td></tr>
+<tr><td>Two turns at once for one session (double-submit)</td><td>Serialised by the per-session lock; the second waits, including during LLM calls</td><td>Correct but slow. Across processes there's no lock.</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L290-L299" target="_blank" rel="noopener"><code>chat lock</code> <span class="loc">backend/core/engine.py:290-299</span></a></td><td>A version check on the persisted state; disable the input while waiting in the UI</td></tr>
+<tr><td>Long-running process</td><td>Session locks and checkpoints are never evicted</td><td>Memory growth</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L124-L125" target="_blank" rel="noopener"><code>_session_locks dict</code> <span class="loc">backend/core/engine.py:124-125</span></a></td><td>TTL eviction and archiving</td></tr>
+<tr><td>Load-balancer probe</td><td><code>/health</code> returns ok <b>without</b> building the engine or checking data, embeddings or the LLM</td><td>Reports healthy while <code>/sessions</code> fails (for example, no API key)</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/main.py#L74-L76" target="_blank" rel="noopener"><code>health</code> <span class="loc">backend/main.py:74-76</span></a></td><td>Separate liveness and readiness; build the engine at startup</td></tr>
+<tr><td>LLM 429, timeout or outage</td><td>Up to 3 × (provider retries) per call, then heuristic for that turn</td><td>Latency spikes; quality drops silently; the trace doesn't show it</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/llm.py#L249-L268" target="_blank" rel="noopener"><code>call_with_retry</code> <span class="loc">backend/core/llm.py:249-268</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/nlu.py#L275-L277" target="_blank" rel="noopener"><code>fallback</code> <span class="loc">backend/core/nlu.py:275-277</span></a></td><td>A circuit breaker; <code>nlu_source</code> in TurnTrace; alerts on fallback rate</td></tr>
+<tr><td>Embedding provider down at startup</td><td>The engine constructor raises → 500</td><td>Whole bot down</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/knowledge_base.py#L486-L500" target="_blank" rel="noopener"><code>from_data_dir</code> <span class="loc">backend/core/knowledge_base.py:486-500</span></a></td><td>Fail fast at deploy; persist the FAISS index; keyword FAQ fallback</td></tr>
+<tr><td>Inventory changes (sold, price)</td><td>CSV loaded once into memory</td><td>The bot qualifies people against sold homes until restart</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/knowledge_base.py#L146-L170" target="_blank" rel="noopener"><code>PropertyCatalog.from_csv</code> <span class="loc">backend/core/knowledge_base.py:146-170</span></a></td><td>Repository over the agency DB or a scheduled reload, with the data version in the trace</td></tr>
+<tr><td>Qualified lead</td><td>Stays in memory. <b>No CRM handoff.</b></td><td>"Someone will get in touch within 24 hours" is promised but never delivered</td><td>Only <code>state</code> holds phone and email</td><td>See <a href="#crm">CRM handoff</a></td></tr>
+<tr><td>API consumer reads state</td><td><code>/chat</code> and <code>GET /sessions/{id}</code> return raw phone, email and all traces. The UI masks only in the sidebar.</td><td>PII exposed to any holder of the session id; no auth</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/main.py#L102-L111" target="_blank" rel="noopener"><code>get_session</code> <span class="loc">backend/main.py:102-111</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/frontend/app.py#L30-L41" target="_blank" rel="noopener"><code>_mask_lead_state</code> <span class="loc">frontend/app.py:30-41</span></a></td><td>Don't return contacts to the browser; internal admin endpoint with auth</td></tr>
+<tr><td>Abuse / cost</td><td>No auth, no rate limit, no max message length (only <code>min_length=1</code>)</td><td>Token cost amplification; DoS</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/main.py#L24-L34" target="_blank" rel="noopener"><code>ChatRequest</code> <span class="loc">backend/main.py:24-34</span></a></td><td><code>max_length</code>, per-IP/session rate limit, bot protection</td></tr>
+<tr><td>Mind change mid-flow</td><td>Moves to the new lane but replies with a validation error</td><td>Confusing UX</td><td><a href="03-flow-and-live-walkthroughs.html#mindchange">page 03</a></td><td>Return a clean prompt; tighten the test</td></tr>
+<tr><td>Phone-like or noisy number at a budget step</td><td>Bare 6+ digit number accepted as GBP</td><td>False M1</td><td><a href="03-flow-and-live-walkthroughs.html#boundaries">page 03</a></td><td>Reject budgets parsed from phone-shaped strings; confirm before M1</td></tr>
+</table></div>
+
+<h3 id="crm">What a real CRM handoff needs</h3>
+<ul class="tight">
+<li><b>Trigger:</b> the transition into E3 with <code>qualified=True</code> and both contacts. Fire at that moment, because reassist later resets <code>qualified</code>.</li>
+<li><b>Payload:</b> name, phone, email, intent, lane, budget, postcode, <code>matched_property_ids</code> or <code>selected_property_id</code>, and the <b>branch</b> from the listing (the CSV has a <code>branch</code> column) for routing.</li>
+<li><b>Reliability:</b> a transactional outbox in the same store as the checkpoint; an idempotency key of <code>session_id</code> + journey number; retries with dead-lettering; dedupe on phone or email.</li>
+<li><b>Compliance:</b> a consent and privacy notice shown before E1, a retention period, deletion on request (FAQ-046), and PII encrypted at rest and redacted from traces and logs.</li>
+<li><b>Ops:</b> a 24-hour SLA metric, because that's what the bot promises.</li>
+</ul>
+
+<h3 id="security">Security: current controls and gaps (defensive)</h3>
+<div class="grid2">
+<div class="card"><h3>In place <span class="tag v">Verified in code</span></h3><ul class="tight">
+<li>Business rules live in code, out of the reach of prompts</li>
+<li>Regex override pre-check; fixed refusal text</li>
+<li>Pydantic request validation (non-blank); Pydantic <code>Literal</code> output validation</li>
+<li>uuid4 session ids (not guessable or sequential)</li>
+<li>CORS allow-list with <code>allow_credentials=False</code> (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/main.py#L58-L72" target="_blank" rel="noopener"><code>CORS</code> <span class="loc">backend/main.py:58-72</span></a>)</li>
+<li>The LLM only sees a state summary, not stored history</li>
+<li>Frontend can't import the backend (AST test)</li>
+</ul></div>
+<div class="card"><h3>Gaps <span class="tag g">Gap / mismatch</span></h3><ul class="tight">
+<li>No authentication. CORS only restricts browsers, not other clients.</li>
+<li>PII returned in API responses and kept unencrypted in memory</li>
+<li>If <code>LANGSMITH_TRACING</code> is enabled (it appears in <code>.env.example</code>), full prompts, including any phone or email in a message, go to a third party</li>
+<li>No rate limiting and no message size cap</li>
+<li>No output check on synthesised answers</li>
+<li>Logs include exception text from providers</li>
+</ul></div>
+</div>
+
+<h2 id="top3">First three changes for production</h2>
+<p class="anchors">These are proposals <span class="tag p">Proposed improvement</span>, not submitted features. The submitted features are on pages 01–04.</p>
+<div class="card"><h3>1 · Durable sessions and a lead outbox</h3>
+<p><b>Why:</b> today, a restart or a second worker loses every in-flight lead, and qualified leads go nowhere. <b>Change:</b> pass a Postgres checkpointer into <code>AshcombeChatbot(checkpointer=…)</code>, add a session TTL, and write a lead record to an outbox in the same transaction when E3 is reached. <b>Trade-off:</b> a database to run and a few ms per turn for the checkpoint write. <b>Acceptance check:</b> start a conversation, restart uvicorn with 2 workers, and continue: same step, same slots. Exactly one outbox row per qualified journey, even if the E2 request is retried.</p></div>
+<div class="card"><h3>2 · PII and abuse controls at the API</h3>
+<p><b>Why:</b> the API returns raw contacts to anyone with a session id, with no rate limiting or size cap. <b>Change:</b> return a browser-safe state (no phone or email), move full state behind an authenticated admin route, add <code>max_length</code>, per-IP and per-session rate limits, and redaction before tracing or logging. <b>Trade-off:</b> the debug sidebar shows less, and there's some friction for legitimate heavy users. <b>Acceptance check:</b> a contract test asserting that no <code>/chat</code> or <code>/sessions</code> response contains a phone or email pattern; the 31st request in a minute gets 429; a 5,000-character message gets 422.</p></div>
+<div class="card"><h3>3 · Measure the model, and fix the known flow defects</h3>
+<p><b>Why:</b> the rules are proven but the understanding isn't, and two observed defects can cost leads. <b>Change:</b> (a) after a mind change, return the clean prompt; (b) don't accept phone-shaped numbers as budgets, and confirm before a terminal M1; (c) a labelled extraction and retrieval set run nightly with <code>--llm</code>; (d) <code>nlu_source</code>, retries and FAQ distance in TurnTrace. <b>Trade-off:</b> labelling time, nightly provider spend, and one more turn for some M1 visitors. <b>Acceptance check:</b> the regression tests assert the exact B1/D1 prompt after a mind change and no M1 for "07700 900222"; a dashboard shows per-field accuracy and fallback rate, with a threshold that blocks release.</p></div>
+
+<h2 id="one-more-day">"What would you change with one more day?"</h2>
+<div class="say">With one day, I'd fix what affects leads first, then what I can't currently see. In the morning, two bugs I found while preparing. A mind change mid-flow replies with a validation error instead of the clean question, and my test missed it because it only checked for a keyword. A phone number typed at the budget step parses as nine hundred thousand pounds and closes the chat. That's two small code fixes and exact-match regression tests. In the afternoon, a labelled set of about a hundred real-sounding messages, run against the live model, scoring each extracted field and the FAQ retrieval separately, plus a "was this the heuristic fallback?" flag in the trace. I'd leave the Postgres checkpointer and CRM outbox for day two. They're the most important for production, but they need decisions from the agency about their CRM and data retention.</div>
+
+</main>
+<footer>
+  <p>Evidence links are pinned to commit <code>c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379</code> and open on GitHub. Labels:
+  <span class="tag v">Verified in code</span> <span class="tag t">Covered by a test</span>
+  <span class="tag o">Observed run</span> <span class="tag s">Source inspection</span>
+  <span class="tag i">Inferred rationale</span> <span class="tag p">Proposed improvement</span>
+  <span class="tag c">Needs my confirmation</span> <span class="tag g">Gap / mismatch</span>.
+  All visitor names, phones and emails are synthetic repo fixtures.</p>
+  <p class="credit">Created by Blane Warrene, blanewarrene.com</p>
+</footer>
+<script>
+/* print: open every collapsible answer */
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>{d.dataset.wasOpen=d.open;d.open=true}));
+window.addEventListener('afterprint',()=>document.querySelectorAll('details').forEach(d=>{d.open=d.dataset.wasOpen==='true'}));
+</script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · Architecture and code map · Commversion interview prep</title>
+<style>
+:root{--ink:#1d232b;--muted:#5a6573;--line:#dfe3e8;--bg:#fbfbf9;--card:#fff;--accent:#1f5f8b;--accent2:#7a4b9c;--code:#f2f4f7;--warn:#9a3b12}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header.top{position:sticky;top:0;z-index:5;background:#16324a;color:#fff;padding:.4rem 1rem .5rem;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+header.top nav{display:flex;flex-wrap:wrap;gap:.25rem .9rem}
+header.top nav a{color:#cfe3f4;text-decoration:none;font-weight:600;font-size:.92rem;padding:.15rem 0}
+header.top nav a[aria-current=page]{color:#fff;border-bottom:2px solid #ffd479}
+header.top .snap{margin:.25rem 0 0;font-size:.75rem;color:#b9cbdb;word-break:break-all}
+header.top .snap code{background:none;color:#ffd479;padding:0}
+main{max-width:1080px;margin:0 auto;padding:1.2rem 1rem 2rem}
+h1{font-size:1.75rem;line-height:1.2;margin:.6rem 0 .3rem}
+h2{font-size:1.3rem;margin:2rem 0 .5rem;padding-top:.4rem;border-top:1px solid var(--line)}
+h3{font-size:1.07rem;margin:1.3rem 0 .4rem}
+h2,h3{scroll-margin-top:5rem}
+p,li{max-width:78ch}
+.lede{color:var(--muted);font-size:1.02rem}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:.86em;background:var(--code);padding:.05em .3em;border-radius:3px}
+pre{background:#0f1720;color:#e6edf3;padding:.8rem 1rem;border-radius:6px;overflow-x:auto;font-size:.82rem;line-height:1.45;max-width:100%}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+a.src{text-decoration:none;border-bottom:1px dotted var(--accent);white-space:normal}
+a.src code{background:#e8f0f7;color:#0e4467}
+a.src .loc{font-size:.78em;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:.08rem .4rem;border-radius:999px;vertical-align:.1em;white-space:nowrap}
+.tag.v{background:#e3f1e6;color:#1d6b33}.tag.t{background:#e2eefb;color:#1b4f86}.tag.o{background:#dff4f4;color:#0f6464}
+.tag.s{background:#eef0f3;color:#46505c}.tag.i{background:#fff3d9;color:#8a5a00}.tag.p{background:#f1e6fa;color:#69358f}
+.tag.c{background:#fde7e1;color:#9a3b12}.tag.g{background:#fbe2e6;color:#9b1c35}
+.table-wrap{overflow-x:auto;margin:.6rem 0 1rem;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border-bottom:1px solid var(--line);padding:.45rem .55rem;text-align:left;vertical-align:top}
+th{background:#f3f5f8;font-weight:650;position:sticky;top:0}
+tr:last-child td{border-bottom:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;margin:.8rem 0}
+.say{background:#fffdf3;border-left:4px solid #e0b43a;padding:.7rem 1rem;border-radius:0 8px 8px 0;margin:.8rem 0}
+.say::before{content:"Say it";display:block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a6a00;margin-bottom:.2rem}
+.warn{background:#fff4f0;border-left:4px solid var(--warn);padding:.6rem 1rem;border-radius:0 8px 8px 0;margin:.8rem 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:.9rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:.55rem 0;padding:.2rem .9rem}
+details[open]{padding-bottom:.7rem}
+summary{cursor:pointer;font-weight:650;padding:.45rem 0}
+summary .q{font-weight:650}
+details .fu{border-top:1px dashed var(--line);margin-top:.6rem;padding-top:.5rem}
+details .fu b{color:var(--accent2)}
+.anchors{font-size:.85rem;color:var(--muted)}
+ol.path li,ul.tight li{margin:.2rem 0}
+/* static diagrams */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:.35rem;margin:.8rem 0}
+.flow .box{background:#fff;border:1.5px solid #8aa6bf;border-radius:8px;padding:.45rem .6rem;font-size:.82rem;min-width:120px;flex:1 1 120px}
+.flow .box b{display:block;font-size:.86rem}
+.flow .box small{color:var(--muted)}
+.flow .arrow{align-self:center;color:#6b7c8d;font-weight:700}
+.flow .box.dec{border-color:#d5a021;background:#fffaf0}
+.flow .box.end{border-color:#c0392b;background:#fdf0ef}
+.flow .box.ok{border-color:#2e7d4f;background:#eef8f1}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.6rem;margin:.8rem 0}
+.lane{border-radius:8px;padding:.6rem .7rem;font-size:.82rem;border:1px solid}
+.lane h4{margin:0 0 .3rem;font-size:.9rem}
+.lane.a{background:#eef4fc;border-color:#9bb8de}.lane.b{background:#ecf7f4;border-color:#8fc9b8}
+.lane.c{background:#f4f0fa;border-color:#b9a5d8}.lane.d{background:#fdf7ea;border-color:#e0c381}
+.lane.e{background:#eef8f0;border-color:#93c9a3}
+.stack{display:flex;flex-direction:column;gap:.3rem;margin:.8rem 0}
+.stack .layer{border:1.5px solid #8aa6bf;border-radius:8px;padding:.5rem .7rem;background:#fff;font-size:.85rem}
+.stack .down{text-align:center;color:#6b7c8d;font-size:.8rem}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:1rem;max-width:1080px;margin:0 auto}
+footer .credit{margin-top:.6rem}
+@media (max-width:640px){h1{font-size:1.4rem}th,td{padding:.35rem}.flow .arrow{transform:rotate(90deg);width:100%;text-align:center}}
+@media print{
+  header.top{position:static;background:none;color:#000;box-shadow:none;border-bottom:1px solid #999}
+  header.top nav{display:none}
+  header.top .snap,header.top .snap code{color:#000}
+  body{background:#fff;font-size:10.5pt}
+  main{max-width:none;padding:0}
+  a.src{border:none;color:#000}
+  pre{background:#f4f4f4;color:#000;border:1px solid #ccc;white-space:pre-wrap}
+  details{border:1px solid #ccc;break-inside:avoid}
+  h2{break-after:avoid}
+  .table-wrap{overflow:visible;border:none}
+  th{position:static}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <nav aria-label="Study guide pages"><a href="index.html">Briefing</a><a href="01-problem-and-approach.html">01 Requirements</a><a href="02-architecture-and-code-map.html" aria-current="page">02 Architecture</a><a href="03-flow-and-live-walkthroughs.html">03 Walkthroughs</a><a href="04-llm-rag-and-data.html">04 LLM &amp; RAG</a><a href="05-tests-failures-and-production.html">05 Tests &amp; Prod</a><a href="06-mock-interview-and-demo.html">06 Mock &amp; Demo</a></nav>
+  <p class="snap">Reference snapshot <code>c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379</code> (main, c9801a2) · Ashcombe &amp; Rowe Estates lead-qualification chatbot</p>
+</header>
+<main>
+<h1 id="top">02 · Architecture and code map</h1>
+<p class="lede">Which code owns each behaviour, how one <code>/chat</code> request travels, and how to defend using LangGraph here.</p>
+
+<h2 id="request-path">Request path</h2>
+<div class="stack" role="img" aria-label="Request path from Streamlit to the conversation engine">
+<div class="layer"><b>Streamlit UI</b> · <code>frontend/app.py</code> <code>render_app</code>. It holds <code>session_id</code>, the messages, the last state and the traces in <code>st.session_state</code>, and masks phone and email in the sidebar.</div>
+<div class="down">↓ <code>ChatbotApiClient.send_message(session_id, message)</code> · httpx POST, 60 s timeout</div>
+<div class="layer"><b>FastAPI</b> · <code>backend/main.py</code> <code>chat_endpoint</code>. Pydantic <code>ChatRequest</code> rejects blank fields (422) and unknown sessions get 404. The engine is a lazily created singleton behind <code>bot_lock</code>.</div>
+<div class="down">↓ <code>bot.chat(session_id, message)</code></div>
+<div class="layer"><b>Conversation engine</b> · <code>AshcombeChatbot.chat</code> takes the per-session lock and calls <code>graph.invoke({"messages":[HumanMessage]}, config={"configurable":{"thread_id": session_id}})</code>.</div>
+<div class="down">↓ LangGraph: START → <code>process_turn</code> → END, checkpointed by <code>MemorySaver</code></div>
+<div class="layer"><b><code>_node_process_turn</code></b> rehydrates <code>ConversationData</code> from <code>flow_data</code>, finds the latest <code>HumanMessage</code>, starts the timer, runs <code>_execute_turn</code>, and builds a <code>TurnTrace</code>.</div>
+</div>
+
+<h3 id="turn-branches">Branches inside <code>_execute_turn</code></h3>
+<div class="flow" role="img" aria-label="Turn processing branches">
+<div class="box dec"><b>ENDED?</b><small>yes → fixed "conversation has ended" reply, no NLU</small></div><div class="arrow">→</div>
+<div class="box"><b>1 · NLU</b><small><code>analyze_turn_with_llm</code> → <code>TurnAnalysisSchema</code></small></div><div class="arrow">→</div>
+<div class="box dec"><b>2 · kind ∈ INTERRUPT?</b><small>faq · property · mixed · off_topic · rule_override → <code>_resolve_interrupt</code></small></div><div class="arrow">→</div>
+<div class="box dec"><b>3 · kind ∈ FLOW_ADVANCING?</b><small>flow_answer · mind_change · mixed → <code>advance_conversation</code></small></div><div class="arrow">→</div>
+<div class="box ok"><b>4 · compose</b><small>side + flow · side + resume prompt · flow only</small></div>
+</div>
+<p><code>mixed_answer_and_question</code> is the only kind in <b>both</b> sets, which is how one message can answer a question <i>and</i> advance the flow. <span class="tag v">Verified in code</span> <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L43-L50" target="_blank" rel="noopener"><code>_INTERRUPT_KINDS</code> <span class="loc">backend/core/engine.py:43-50</span></a></p>
+
+<h2 id="code-map">Code lookup table</h2>
+<div class="table-wrap"><table>
+<tr><th>File</th><th>Main symbol</th><th>Responsibility</th><th>Caller</th><th>Data in</th><th>Data out</th><th>Jump next</th></tr>
+<tr><td>frontend/app.py</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/frontend/app.py#L44" target="_blank" rel="noopener"><code>render_app</code> <span class="loc">frontend/app.py:44</span></a></td><td>Chat UI, session bootstrap, 404 → new session, PII masking for display</td><td><code>streamlit run</code></td><td>User text</td><td>HTTP calls; rendered reply, state, trace</td><td>client.py</td></tr>
+<tr><td>frontend/client.py</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/frontend/client.py#L10" target="_blank" rel="noopener"><code>ChatbotApiClient</code> <span class="loc">frontend/client.py:10</span></a></td><td>HTTP-only client: health, sessions, chat, get_session</td><td>app.py; tests</td><td>base_url; optional injected httpx client</td><td>JSON dicts; raises on non-2xx</td><td>main.py</td></tr>
+<tr><td>backend/main.py</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/main.py#L44" target="_blank" rel="noopener"><code>create_app</code> <span class="loc">backend/main.py:44</span></a> / <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/main.py#L90" target="_blank" rel="noopener"><code>chat_endpoint</code> <span class="loc">backend/main.py:90</span></a></td><td>Routes, validation, CORS, lazy engine singleton</td><td>uvicorn; TestClient</td><td><code>ChatRequest</code></td><td><code>ChatResponse</code> (reply, state, trace)</td><td>engine.py</td></tr>
+<tr><td>backend/core/engine.py</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L94" target="_blank" rel="noopener"><code>AshcombeChatbot</code> <span class="loc">backend/core/engine.py:94</span></a></td><td>Sessions, locks, graph, one-turn orchestration, telemetry</td><td>API, CLI, eval, tests</td><td>session_id, message</td><td><code>ChatTurnResult</code></td><td>nlu.py, flow.py</td></tr>
+<tr><td>backend/core/nlu.py</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/nlu.py#L249" target="_blank" rel="noopener"><code>analyze_turn_with_llm</code> <span class="loc">backend/core/nlu.py:249</span></a> / <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/nlu.py#L280" target="_blank" rel="noopener"><code>answer_side_question</code> <span class="loc">backend/core/nlu.py:280</span></a></td><td>Message → schema; side answers grounded in data; heuristic fallback</td><td><code>_execute_turn</code>, <code>_resolve_interrupt</code></td><td>Message, <code>ConversationData</code>, adapter, KB</td><td><code>TurnAnalysisSchema</code>; answer text + tools + usage</td><td>llm.py, knowledge_base.py</td></tr>
+<tr><td>backend/core/flow.py</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L427" target="_blank" rel="noopener"><code>advance_conversation</code> <span class="loc">backend/core/flow.py:427</span></a></td><td>Deterministic A–E state machine, validation reprompts, closings, Lane E entry</td><td><code>_execute_turn</code></td><td>Data (mutated), analysis (read-only), raw message, catalog, coverage, settings</td><td><code>FlowTurnResult</code>(reply, tools_used)</td><td>knowledge_base.py, validators.py</td></tr>
+<tr><td>backend/core/knowledge_base.py</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/knowledge_base.py#L478" target="_blank" rel="noopener"><code>AgencyKnowledgeBase</code> <span class="loc">backend/core/knowledge_base.py:478</span></a></td><td>CSV load, <code>PropertyCatalog</code>, <code>SellerCoverageChecker</code>, <code>FaqRagIndex</code> + embedding cache</td><td>Engine constructor</td><td>data_dir, embeddings</td><td>Search results, lookups, FAQ hits</td><td><a href="04-llm-rag-and-data.html#faq-rag">page 04</a></td></tr>
+<tr><td>backend/core/llm.py</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/llm.py#L58" target="_blank" rel="noopener"><code>LLMAdapter</code> <span class="loc">backend/core/llm.py:58</span></a> / <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/llm.py#L75" target="_blank" rel="noopener"><code>LangChainLLMAdapter</code> <span class="loc">backend/core/llm.py:75</span></a></td><td>Structured output, text generation, retries, token extraction, provider and embedding factories</td><td>Engine, nlu.py, kb.py</td><td>Prompts, schema</td><td>(parsed, <code>TokenUsage</code>)</td><td>config.py</td></tr>
+<tr><td>backend/core/validators.py</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/validators.py#L28" target="_blank" rel="noopener"><code>parse_budget_gbp</code> <span class="loc">backend/core/validators.py:28</span></a> etc.</td><td>Budget, postcode, phone and email parsing</td><td>flow.py, nlu.py, kb.py</td><td>Raw text</td><td>Normalised value or None</td><td>—</td></tr>
+<tr><td>backend/core/config.py</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/config.py#L12" target="_blank" rel="noopener"><code>Settings</code> <span class="loc">backend/core/config.py:12</span></a></td><td>Environment config, £1m floor, office phone, max matches, CORS</td><td>Everywhere via <code>get_settings()</code></td><td><code>.env</code>, env vars</td><td>Settings (lru-cached)</td><td>—</td></tr>
+<tr><td>backend/cli.py</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/cli.py#L13" target="_blank" rel="noopener"><code>run_cli</code> <span class="loc">backend/cli.py:13</span></a> / <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/cli.py#L60" target="_blank" rel="noopener"><code>main</code> <span class="loc">backend/cli.py:60</span></a></td><td>Terminal adapter that calls the engine directly (no HTTP); <code>--offline</code>, <code>--trace</code></td><td><code>python -m backend.cli</code></td><td>stdin</td><td>stdout with optional <code>[trace]</code> lines</td><td>engine.py</td></tr>
+<tr><td>backend/scripts/eval.py</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/scripts/eval.py#L185" target="_blank" rel="noopener"><code>run_eval</code> <span class="loc">backend/scripts/eval.py:185</span></a></td><td>10 scripted scenarios; asserts final step, qualification, closing code, required substrings</td><td><code>python -m backend.scripts.eval [--llm]</code></td><td>SCENARIOS</td><td>PASS/FAIL report, exit 1 on any failure</td><td><a href="05-tests-failures-and-production.html#test-map">page 05</a></td></tr>
+</table></div>
+
+<h3 id="cli">CLI entry path</h3>
+<p><code>python -m backend.cli --offline --trace</code> → <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/cli.py#L74" target="_blank" rel="noopener"><code>main: AshcombeChatbot(use_llm=not args.offline)</code> <span class="loc">backend/cli.py:74</span></a> → <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/cli.py#L13-L57" target="_blank" rel="noopener"><code>run_cli</code> <span class="loc">backend/cli.py:13-57</span></a>. It loops on <code>bot.chat(session_id, input)</code> with a <code>cli-xxxxxxxx</code> session id and prints <code>[trace] step_before -&gt; step_after | ms | tokens | tools</code>. It skips FastAPI entirely, so it's the safest demo fallback. <span class="tag t">Covered by a test</span> <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_e2e_comprehensive.py#L293-L302" target="_blank" rel="noopener"><code>test_cli_in_process</code> <span class="loc">tests/test_e2e_comprehensive.py:293-302</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_e2e_comprehensive.py#L305-L329" target="_blank" rel="noopener"><code>test_cli_subprocess_e2e</code> <span class="loc">tests/test_e2e_comprehensive.py:305-329</span></a> runs the real module as a subprocess.</p>
+
+<h3 id="boundary-tests">Tests that pin the frontend/backend boundary</h3>
+<ul class="tight">
+<li><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_frontend_client.py#L22-L35" target="_blank" rel="noopener"><code>test_frontend_has_zero_backend_imports</code> <span class="loc">tests/test_frontend_client.py:22-35</span></a> parses every <code>frontend/*.py</code> with <code>ast</code> and fails on any <code>backend</code> import. This enforces ADR-0003. <span class="tag t">Covered by a test</span></li>
+<li><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_frontend_client.py#L38-L59" target="_blank" rel="noopener"><code>test_frontend_http_client_talks_to_fastapi_backend</code> <span class="loc">tests/test_frontend_client.py:38-59</span></a> injects FastAPI's <code>TestClient</code> into <code>ChatbotApiClient</code>, so the real client code goes through the real routes in-process. <span class="tag t">Covered by a test</span></li>
+<li><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_api.py#L18-L51" target="_blank" rel="noopener"><code>test_fastapi_session_and_chat</code> <span class="loc">tests/test_api.py:18-51</span></a> covers health, a session, two turns, a 404 for an unknown session, and a 422 for whitespace. <span class="tag t">Covered by a test</span></li>
+<li><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_api.py#L54-L71" target="_blank" rel="noopener"><code>test_fastapi_bot_factory_runs_once_under_concurrent_requests</code> <span class="loc">tests/test_api.py:54-71</span></a> sends 6 parallel <code>/sessions</code> calls and checks the factory runs once (double-checked locking). <span class="tag t">Covered by a test</span></li>
+</ul>
+
+<h2 id="chat-trace">Trace one <code>/chat</code> request</h2>
+<p>The example is the mixed turn at A1: <i>"£1.5m, and what are the Chelsea branch opening hours?"</i> It was run offline today. <span class="tag o">Observed run</span></p>
+<div class="table-wrap"><table>
+<tr><th>#</th><th>Symbol</th><th>Reads</th><th>Writes / returns</th></tr>
+<tr><td>1</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/frontend/client.py#L46-L53" target="_blank" rel="noopener"><code>ChatbotApiClient.send_message</code> <span class="loc">frontend/client.py:46-53</span></a></td><td>session_id, message</td><td>POST <code>/chat</code> JSON; <code>raise_for_status</code></td></tr>
+<tr><td>2</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/main.py#L89-L100" target="_blank" rel="noopener"><code>chat_endpoint</code> <span class="loc">backend/main.py:89-100</span></a></td><td><code>ChatRequest</code> (stripped); <code>bot.has_session</code></td><td>404 if unknown; otherwise <code>ChatResponse(reply, state.to_dict(), asdict(trace))</code></td></tr>
+<tr><td>3</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L290-L304" target="_blank" rel="noopener"><code>AshcombeChatbot.chat</code> <span class="loc">backend/core/engine.py:290-304</span></a></td><td>Session lock; checkpoint for <code>thread_id</code></td><td><code>graph.invoke</code> appends the <code>HumanMessage</code>; returns <code>ChatTurnResult</code> from the last AI message, <code>flow_data</code> and the last trace</td></tr>
+<tr><td>4</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L227-L263" target="_blank" rel="noopener"><code>_node_process_turn</code> <span class="loc">backend/core/engine.py:227-263</span></a></td><td><code>state["flow_data"]</code>, <code>state["messages"]</code>, <code>state["traces"]</code></td><td>Returns <code>{"messages":[AIMessage], "flow_data": data.to_dict(), "traces": [...+1]}</code></td></tr>
+<tr><td>5</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L174-L225" target="_blank" rel="noopener"><code>_execute_turn</code> <span class="loc">backend/core/engine.py:174-225</span></a></td><td><code>data.current_step</code> = A1_ASK_BUDGET</td><td>Orchestrates steps 6–8; dedupes <code>tools_used</code></td></tr>
+<tr><td>6</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/nlu.py#L249-L277" target="_blank" rel="noopener"><code>analyze_turn_with_llm</code> <span class="loc">backend/core/nlu.py:249-277</span></a></td><td>Message; step, name, intent, category, budget and postcode only (<b>no chat history</b>)</td><td><code>message_kind="mixed_answer_and_question"</code>, <code>budget_text</code>, <code>side_question_text</code></td></tr>
+<tr><td>7</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L143-L172" target="_blank" rel="noopener"><code>_resolve_interrupt</code> <span class="loc">backend/core/engine.py:143-172</span></a> → <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/nlu.py#L280" target="_blank" rel="noopener"><code>answer_side_question</code> <span class="loc">backend/core/nlu.py:280</span></a></td><td>Question text; no property mentioned → FAQ path</td><td>FAQ-023 hours; <code>tools=["faq_rag"]</code></td></tr>
+<tr><td>8</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L427" target="_blank" rel="noopener"><code>advance_conversation</code> <span class="loc">backend/core/flow.py:427</span></a> A1 branch</td><td><code>budget_text</code> → £1,500,000 ≥ floor; no postcode in message</td><td><code>data.budget_gbp=1500000</code>, <code>current_step=A3_ASK_POSTCODE</code>; reply = postcode prompt</td></tr>
+<tr><td>9</td><td>Compose (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L211-L215" target="_blank" rel="noopener"><code>side_answer and flow_reply</code> <span class="loc">backend/core/engine.py:211-215</span></a>)</td><td>Both present, not ENDED</td><td><code>hours + "To continue where we left off — " + postcode prompt</code></td></tr>
+<tr><td>10</td><td><code>TurnTrace</code> (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L242-L256" target="_blank" rel="noopener"><code>trace construction</code> <span class="loc">backend/core/engine.py:242-256</span></a>)</td><td>step_before, data.current_step, timer, usage</td><td>Appended to <code>traces</code> in the checkpoint</td></tr>
+<tr><td>11</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/frontend/app.py#L105-L125" target="_blank" rel="noopener"><code>render_app: send_message handling</code> <span class="loc">frontend/app.py:105-125</span></a></td><td>Response JSON</td><td>Appends the reply, stores <code>lead_state</code> and the trace; the sidebar shows masked state, latency, tokens and tools</td></tr>
+</table></div>
+
+<h3 id="json">Representative request and response (redacted, offline run)</h3>
+<pre><code>POST /chat
+{"session_id": "&lt;uuid4-hex&gt;", "message": "£1.5m, and what are the Chelsea branch opening hours?"}
+
+200 OK
+{
+  "session_id": "&lt;uuid4-hex&gt;",
+  "reply": "Chelsea branch: Monday to Friday 9:00 am - 7:00 pm, Saturday 10:00 am - 5:00 pm, Sunday 11:00 am - 3:00 pm.\n\nTo continue where we left off — Alice, what is the postcode of your location of interest?",
+  "state": {
+    "current_step": "A3_ASK_POSTCODE", "visitor_name": "Alice", "intent": "buy",
+    "listing_category": "new_build", "budget_gbp": 1500000, "postcode": null,
+    "selected_property_id": null, "specific_property_category": null,
+    "candidate_property_ids": [], "matched_property_ids": [], "qualified": false,
+    "phone": null, "email": null, "closing_code": null
+  },
+  "trace": {
+    "turn_index": 5, "step_before": "A1_ASK_BUDGET", "step_after": "A3_ASK_POSTCODE",
+    "latency_ms": 25.0, "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0,
+    "estimated_cost_usd": 0.0, "tools_used": ["faq_rag"]
+  }
+}</code></pre>
+<p class="anchors">Tokens are 0 because this was heuristic (offline) mode. Later in Lane E, <code>state.phone</code> and <code>state.email</code> come back <b>unmasked</b> in this JSON. Only the Streamlit sidebar masks them (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/frontend/app.py#L30-L41" target="_blank" rel="noopener"><code>_mask_lead_state</code> <span class="loc">frontend/app.py:30-41</span></a>). <span class="tag g">Gap / mismatch</span></p>
+
+<h2 id="three-states">GraphState vs ConversationData vs TurnAnalysisSchema</h2>
+<div class="table-wrap"><table>
+<tr><th></th><th><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L77-L82" target="_blank" rel="noopener"><code>GraphState</code> <span class="loc">backend/core/engine.py:77-82</span></a></th><th><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L127-L182" target="_blank" rel="noopener"><code>ConversationData</code> <span class="loc">backend/core/flow.py:127-182</span></a></th><th><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L55-L115" target="_blank" rel="noopener"><code>TurnAnalysisSchema</code> <span class="loc">backend/core/flow.py:55-115</span></a></th></tr>
+<tr><td>Type</td><td><code>TypedDict</code> (LangGraph channels)</td><td>Mutable <code>@dataclass</code></td><td>Pydantic <code>BaseModel</code></td></tr>
+<tr><td>Lifetime</td><td>Persisted per thread in the checkpointer</td><td>Rehydrated each turn from <code>flow_data</code>, mutated, re-serialised</td><td>One turn only; never persisted</td></tr>
+<tr><td>Contents</td><td><code>messages</code> (with the <code>add_messages</code> reducer, so it appends), <code>flow_data</code> dict, <code>traces</code> list (last write wins)</td><td>Step, name, intent, category, budget, postcode, property ids, matches, <code>qualified</code>, phone, email, closing_code</td><td><code>message_kind</code>, <code>side_question_text</code>, candidate slots, <code>yes_no</code>, <code>mind_change_target</code>, <code>selection_index</code></td></tr>
+<tr><td>Who writes</td><td>The node's return dict</td><td><b>Only</b> <code>advance_conversation</code> and its helpers</td><td>LLM adapter or heuristic; <code>_apply_c1_property_guard</code> copies it</td></tr>
+<tr><td>Trust</td><td>Storage</td><td>Source of truth for business state</td><td>Untrusted suggestions. The flow copies slots into locals and never mutates them (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L445-L451" target="_blank" rel="noopener"><code>local copies</code> <span class="loc">backend/core/flow.py:445-451</span></a>)</td></tr>
+</table></div>
+<div class="say">GraphState is the storage envelope LangGraph checkpoints. ConversationData is the business state, and only the deterministic flow writes it. TurnAnalysisSchema is the model's per-turn opinion about the message. It's validated by Pydantic but still treated as a suggestion, and gates re-parse the raw text when a slot is missing.</div>
+
+<h2 id="thread-memory">thread_id and MemorySaver</h2>
+<ul>
+<li><code>session_id</code> <b>is</b> the LangGraph <code>thread_id</code> (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L290-L297" target="_blank" rel="noopener"><code>chat config</code> <span class="loc">backend/core/engine.py:290-297</span></a>). The API generates <code>uuid4().hex</code> (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/main.py#L81" target="_blank" rel="noopener"><code>create_session</code> <span class="loc">backend/main.py:81</span></a>); the CLI uses <code>cli-</code> plus 8 hex characters.</li>
+<li>Session start seeds the thread with <code>graph.update_state</code> (greeting, initial <code>flow_data</code>, empty traces) instead of running the node (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L270-L282" target="_blank" rel="noopener"><code>_init_session_unlocked</code> <span class="loc">backend/core/engine.py:270-282</span></a>). <code>has_session</code> checks that <code>flow_data</code> exists in the snapshot.</li>
+<li><code>MemorySaver</code> is in-process memory (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L123" target="_blank" rel="noopener"><code>checkpointer or MemorySaver()</code> <span class="loc">backend/core/engine.py:123</span></a>). Every turn adds a checkpoint, and nothing expires. A restart loses every session, and two uvicorn workers don't share sessions. The constructor already accepts any <code>BaseCheckpointSaver</code>, so the swap to a persistent saver is a single constructor argument. <span class="tag v">Verified in code</span></li>
+<li>The full message history accumulates in <code>messages</code>, but <b>only the last HumanMessage is used</b>. The LLM gets a state summary, not the transcript. That's cheaper and less sensitive to injected history, but the model can't resolve references across turns. <span class="tag v">Verified in code</span> <span class="tag i">Inferred rationale</span></li>
+</ul>
+
+<h2 id="locks">Session locks and lock scope</h2>
+<ul>
+<li><code>_get_session_lock</code> lazily creates one <code>threading.Lock</code> per session, guarded by <code>_locks_guard</code> (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L128-L134" target="_blank" rel="noopener"><code>_get_session_lock</code> <span class="loc">backend/core/engine.py:128-134</span></a>).</li>
+<li><code>chat</code> holds that lock across <code>has_session</code>, optional init and <code>graph.invoke</code>, including the LLM calls. Two concurrent turns for <b>the same</b> session are therefore serialised, so neither can overwrite the other's <code>flow_data</code>. Different sessions run in parallel in FastAPI's threadpool, because the endpoints are sync <code>def</code>.</li>
+<li>Limits: the lock is per process; the lock dict and MemorySaver are never pruned; and a slow LLM call blocks the visitor's next message (a double-submit waits). <code>chat_endpoint</code>'s 404 check runs outside the lock, which is harmless because <code>chat</code> re-checks inside it. <span class="tag i">Inferred rationale</span></li>
+<li>Separate lock: <code>bot_lock</code> in <code>create_app</code> makes lazy engine creation happen once (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/main.py#L47-L56" target="_blank" rel="noopener"><code>resolve_bot</code> <span class="loc">backend/main.py:47-56</span></a>). <span class="tag t">Covered by a test</span></li>
+</ul>
+
+<h2 id="turntrace">What TurnTrace measures</h2>
+<div class="table-wrap"><table>
+<tr><th>Field</th><th>Meaning</th><th>Caveat</th></tr>
+<tr><td><code>turn_index</code></td><td>1-based count of traced turns</td><td>The greeting isn't a turn</td></tr>
+<tr><td><code>step_before</code> / <code>step_after</code></td><td>Flow step at node entry and exit</td><td>A multi-slot turn may skip several steps; only the endpoints are shown</td></tr>
+<tr><td><code>latency_ms</code></td><td>Wall time of the node, including NLU, retrieval, flow and LLM synthesis</td><td>Excludes HTTP, lock wait and checkpoint write</td></tr>
+<tr><td><code>prompt/completion/total_tokens</code></td><td>NLU plus side-answer synthesis usage, summed with <code>TokenUsage.__add__</code></td><td>Embedding calls aren't counted. Fallback turns report 0.</td></tr>
+<tr><td><code>estimated_cost_usd</code></td><td>From a small hard-coded price table (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L35-L41" target="_blank" rel="noopener"><code>_MODEL_PRICING_PER_1M</code> <span class="loc">backend/core/engine.py:35-41</span></a>)</td><td>An unknown model gives 0.0. "Informational only".</td></tr>
+<tr><td><code>tools_used</code></td><td><code>faq_rag</code>, <code>property_lookup</code>, <code>properties_search</code>, <code>seller_coverage_check</code>, recorded where they run</td><td>This was the main motivation in ADR-0001</td></tr>
+</table></div>
+<p><b>Not measured</b> <span class="tag g">Gap / mismatch</span>: whether the heuristic fallback replaced the LLM on a turn (only logged), retry count, the FAQ distance of the hit, and the model actually used. I'd add <code>nlu_source</code>, <code>retries</code> and <code>faq_top_distance</code> first. <span class="tag p">Proposed improvement</span></p>
+
+<h2 id="langgraph-options">Three engine designs compared</h2>
+<div class="table-wrap"><table>
+<tr><th></th><th>Original 4-node graph (<code>9f87654</code>)</th><th>Current single <code>process_turn</code> node</th><th>Plain Python + explicit store</th></tr>
+<tr><td>Shape</td><td>analyze_turn → (interrupt | flow | compose) → … → compose_response, with conditional edges</td><td>START → process_turn → END; stages are ordinary method calls</td><td><code>load(session) → execute_turn → save(session)</code></td></tr>
+<tr><td>State between stages</td><td><code>GraphState</code> dict, so <code>ConversationData</code> and the analysis were serialised at every hop</td><td>Ordinary Python objects inside one call; serialised once per turn</td><td>Same as current</td></tr>
+<tr><td>Telemetry</td><td><code>tools_used</code> guessed from <code>step_before</code>; missed on multi-slot turns (ADR-0001)</td><td>Recorded where lookups run</td><td>Same as current</td></tr>
+<tr><td>Persistence</td><td>MemorySaver</td><td>MemorySaver; swappable to a Postgres or Redis saver</td><td>You build it: a Redis hash or table, versioning, concurrency control</td></tr>
+<tr><td>What you get from LangGraph</td><td>Visual graph, per-node tracing</td><td>Thread checkpoints, a message reducer, snapshot/history API, LangSmith integration, a ready path to interrupts and persistence</td><td>Nothing; fewer dependencies and simpler debugging</td></tr>
+<tr><td>Cost</td><td>Leaky abstractions: <code>Step</code> checks in graph.py</td><td>A heavy dependency for one node; less visible structure in traces</td><td>Reinventing checkpointing</td></tr>
+</table></div>
+
+<h3 id="why-one-node">"Why use LangGraph for one node?" (first person)</h3>
+<div class="say">Honestly, here LangGraph is mostly a checkpointer with a good interface. I started with four nodes. The state was being serialised between each one, the routing logic leaked into the graph file, and my tool telemetry was wrong on turns that filled several slots. The turn is fundamentally one synchronous, ordered computation, so I made it one function. I kept LangGraph for what it does well: per-thread checkpoints keyed by session id, the message reducer, and a one-line swap from MemorySaver to a Postgres saver. Plain Python with a Redis store would work just as well, and I wouldn't argue otherwise. I'd split the graph again only when I needed a real pause or parallelism, for example a human-approval interrupt before a CRM handoff.</div>
+<p><b>When splitting would help</b> <span class="tag i">Inferred rationale</span>: (1) a human-in-the-loop <code>interrupt()</code>, such as a negotiator approving a VIP lead; (2) running FAQ retrieval and NLU concurrently to cut latency; (3) streaming the side answer before the flow finishes; (4) different retry or timeout policies per stage; (5) durable mid-turn checkpoints before calling an external CRM. Rationale source: <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/docs/adr/0001-single-turn-langgraph-engine.md#L1-L21" target="_blank" rel="noopener"><code>ADR-0001</code> <span class="loc">docs/adr/0001-single-turn-langgraph-engine.md:1-21</span></a>.</p>
+
+<h2 id="seams">What the two seams buy, and what they cost</h2>
+<div class="grid2">
+<div class="card"><h3>Narrow LLM adapter (ADR-0002)</h3>
+<p><b>Buys:</b> NLU and the engine depend on a two-method <code>Protocol</code> (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/llm.py#L58-L72" target="_blank" rel="noopener"><code>LLMAdapter</code> <span class="loc">backend/core/llm.py:58-72</span></a>). Tests inject <code>FakeLLMAdapter</code> with scripted schemas and errors (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_e2e_comprehensive.py#L32-L68" target="_blank" rel="noopener"><code>FakeLLMAdapter</code> <span class="loc">tests/test_e2e_comprehensive.py:32-68</span></a>), replacing a ~59-line LangChain mock. Retries, structured output parsing and token extraction live in one place. Swapping provider is a config change.</p>
+<p><b>Costs:</b> It hides provider features like streaming, tool calling and native JSON mode. Fake-adapter tests prove routing, <i>not</i> that a real model produces those schemas. There are also two retry layers: LangChain's <code>max_retries=2</code> plus <code>call_with_retry</code>'s 3 attempts.</p></div>
+<div class="card"><h3>HTTP boundary (ADR-0003)</h3>
+<p><b>Buys:</b> the UI can't accidentally load FAISS, LangGraph or SentenceTransformers. The API is the one contract for any channel (web widget, WhatsApp). The UI and backend scale and deploy separately. The AST test makes it enforceable.</p>
+<p><b>Costs:</b> two processes to run for the demo, plus CORS. The API returns full state, including PII. There's no auth, and no offline flag on the API (<code>create_app</code> always uses <code>use_llm=True</code>, <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/main.py#L46" target="_blank" rel="noopener"><code>default factory</code> <span class="loc">backend/main.py:46</span></a>). The in-process fallback that made local dev trivial is gone.</p></div>
+</div>
+
+</main>
+<footer>
+  <p>Evidence links are pinned to commit <code>c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379</code> and open on GitHub. Labels:
+  <span class="tag v">Verified in code</span> <span class="tag t">Covered by a test</span>
+  <span class="tag o">Observed run</span> <span class="tag s">Source inspection</span>
+  <span class="tag i">Inferred rationale</span> <span class="tag p">Proposed improvement</span>
+  <span class="tag c">Needs my confirmation</span> <span class="tag g">Gap / mismatch</span>.
+  All visitor names, phones and emails are synthetic repo fixtures.</p>
+  <p class="credit">Created by Blane Warrene, blanewarrene.com</p>
+</footer>
+<script>
+/* print: open every collapsible answer */
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>{d.dataset.wasOpen=d.open;d.open=true}));
+window.addEventListener('afterprint',()=>document.querySelectorAll('details').forEach(d=>{d.open=d.dataset.wasOpen==='true'}));
+</script>
+</body>
+</html>

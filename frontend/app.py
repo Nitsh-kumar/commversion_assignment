@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from base64 import b64encode
+from datetime import datetime
 import os
 from pathlib import Path
 import sys
@@ -28,7 +30,7 @@ def resolve_backend_url() -> str:
 
 
 def _mask_lead_state(state: dict[str, object]) -> dict[str, object]:
-    """Mask phone and email fields before displaying lead state in the sidebar."""
+    """Mask phone and email fields before displaying lead state."""
     masked = dict(state)
     phone = masked.get("phone")
     if isinstance(phone, str) and len(phone) > 4:
@@ -41,89 +43,155 @@ def _mask_lead_state(state: dict[str, object]) -> dict[str, object]:
     return masked
 
 
+def _chat_title(chat: dict) -> str:
+    state = chat["state"]
+    if state.get("selected_property_id"):
+        return f"Property {state['selected_property_id']}"
+    subject = {"buy": "Buying a home", "sell": "Selling a property"}.get(state.get("intent"))
+    if subject:
+        return f"{subject} in {state['postcode']}" if state.get("postcode") else subject
+    if state.get("visitor_name"):
+        return f"Chat with {state['visitor_name']}"
+    return "Property enquiry" if len(chat["messages"]) > 1 else "New conversation"
+
+
 def render_app() -> None:
-    """Render the Streamlit chat UI backed exclusively by FastAPI HTTP calls."""
     import streamlit as st
 
     load_dotenv(_REPO_ROOT / ".env")
-    st.set_page_config(page_title="Ashcombe & Rowe Estates", page_icon="🏠", layout="wide")
-    st.title("Ashcombe & Rowe Estates — Lead Qualification Assistant")
+    assets = Path(__file__).parent
+    st.set_page_config(page_title="Ashcombe & Rowe Estates", layout="wide")
+    st.html(assets / "style.css")
+    client = ChatbotApiClient(base_url=resolve_backend_url())
+    session = st.session_state
+    chats = session.setdefault("chats", {})
 
-    backend_url = resolve_backend_url()
-    client = ChatbotApiClient(base_url=backend_url)
+    def activate(sid):
+        session.active = sid
+        session.prompt = chats[sid].pop("draft", "")
 
-    def _start_new_session() -> None:
-        payload = client.start_session()
-        st.session_state.session_id = payload["session_id"]
-        st.session_state.messages = [{"role": "assistant", "content": payload["greeting"]}]
-        st.session_state.lead_state = payload["state"]
-        st.session_state.traces = []
-
-    if "session_id" not in st.session_state:
+    def new_chat():
+        # Reuse an untouched greeting instead of filling history with empty chats.
+        for sid, chat in chats.items():
+            if len(chat["messages"]) == 1 and not chat.get("expired"):
+                activate(sid)
+                return
         try:
-            _start_new_session()
-        except httpx.HTTPError as exc:
-            st.error(
-                f"Cannot reach FastAPI backend at `{backend_url}` ({exc}). "
-                "Start the backend first with: `uvicorn backend.main:app --host 0.0.0.0 --port 8000`."
-            )
-            st.stop()
+            payload = client.start_session()
+        except httpx.HTTPError:
+            session.notice = "We couldn’t start a chat. Please try again in a moment."
+            return
+        sid = payload["session_id"]
+        chats[sid] = {
+            "messages": [{"role": "assistant", "content": payload["greeting"]}],
+            "state": payload["state"],
+            "updated": datetime.now(),
+        }
+        activate(sid)
+
+    if not chats:
+        new_chat()
 
     with st.sidebar:
-        st.caption(f"Backend: `{backend_url}`")
-        st.header("Lead State Inspector")
-        if st.button("Reset Conversation", use_container_width=True):
-            try:
-                _start_new_session()
-                st.rerun()
-            except httpx.HTTPError as exc:
-                st.error(f"Backend error while resetting session: {exc}")
-
-        st.json(_mask_lead_state(st.session_state.get("lead_state", {})))
-
-        traces = st.session_state.get("traces", [])
-        if traces:
-            st.subheader("Observability (Last Turn)")
-            last = traces[-1]
-            st.metric("Latency (ms)", last.get("latency_ms", 0))
-            st.metric("Total Tokens", last.get("total_tokens", 0))
-            st.caption(f"Tools: {', '.join(last.get('tools_used') or ['none'])}")
-
-    if notice := st.session_state.pop("session_notice", None):
-        st.warning(notice)
-
-    for msg in st.session_state.messages:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
-
-    if raw_prompt := st.chat_input("Ask about buying, selling, a property, or our branches..."):
-        prompt = raw_prompt.strip()
-        if not prompt:
-            st.rerun()
-
-        try:
-            data = client.send_message(st.session_state.session_id, prompt)
-        except httpx.HTTPStatusError as exc:
-            if exc.response.status_code == 404:
-                _start_new_session()
-                st.session_state["session_notice"] = (
-                    "Previous session expired. Started a new session—please send your message again."
+        st.html('<div class="history-title">Chat history</div>')
+        st.button("New chat", icon=":material/add:", type="primary", width="stretch", on_click=new_chat)
+        if chats:
+            st.html('<div class="recent">Recent conversations</div>')
+        for sid in sorted(chats, key=lambda k: chats[k]["updated"], reverse=True):
+            chat = chats[sid]
+            selected = sid == session.active
+            with st.container(key=("current_" if selected else "past_") + sid):
+                st.button(
+                    _chat_title(chat), icon=":material/chat_bubble_outline:", key=sid,
+                    help=chat["updated"].strftime("%d %b, %H:%M"), width="stretch",
+                    on_click=activate, args=(sid,),
                 )
-                st.rerun()
-            st.error(f"FastAPI backend request failed: {exc}")
-            st.stop()
+        st.caption("Chats are kept until you close or refresh this page.")
+
+    def artwork(name, alt=""):
+        src = b64encode((assets / f"{name}.svg").read_bytes()).decode()
+        st.html(f'<img class="{name}" alt="{alt}" src="data:image/svg+xml;base64,{src}">')
+
+    artwork("brand", "Ashcombe &amp; Rowe Estates")
+    if notice := session.pop("notice", None):
+        st.warning(notice)
+    if not chats:
+        st.button("Try again")
+        return
+
+    chat = chats[session.active]
+    messages = chat["messages"]
+    if "draft" in chat:
+        session.prompt = chat.pop("draft")
+    step = chat["state"]["current_step"]
+    welcome = len(messages) == 1 and not chat.get("expired")
+
+    def fill(text):
+        session.prompt = text
+
+    def suggestions(options):
+        with st.container(key="suggestions", horizontal=True, horizontal_alignment="center", gap="small"):
+            for label, icon, text in options:
+                if welcome:
+                    st.button(label, icon=f":material/{icon}:", on_click=fill, args=(text,))
+                elif st.button(label, icon=f":material/{icon}:"):
+                    return text
+        return None
+
+    def message(role, content):
+        avatar = ":material/home_work:" if role == "assistant" else ":material/person:"
+        with st.chat_message(role, avatar=avatar):
+            st.text(content)
+
+    if welcome:
+        with st.container(key="welcome"):
+            artwork("terrace")
+            st.html("<h1>How can I help you?</h1><p>Welcome to Ashcombe &amp; Rowe Estates. May I have your name?</p>")
+            raw = st.chat_input("Type your name or ask a question…", key="prompt")
+            suggestions([
+                ("Buy a home", "home", "I want to buy a home. My name is "),
+                ("Sell a property", "sell", "I want to sell a property. My name is "),
+                ("Branch hours", "schedule", "What are your opening hours?"),
+            ])
+    else:
+        with st.container(key="thread"):
+            for item in messages:
+                message(item["role"], item["content"])
+            if chat.get("expired") or step == "ENDED":
+                st.info("This chat has expired." if chat.get("expired") else "This conversation has ended.")
+                st.button("Start a new chat", on_click=new_chat)
+                return
+            choices = {
+                "BUY_OR_SELL": ("Buy", "Sell"),
+                "SPECIFIC_PROPERTY": ("Yes", "No"),
+                "NEW_OR_RESALE": ("New build", "Resale"),
+                "E3_REASSIST": ("Yes", "No"),
+            }
+            choice = None
+            if step in choices:
+                choice = suggestions([(value, "arrow_outward", value) for value in choices[step]])
+        raw = st.chat_input("Type a message…", key="prompt") or choice
+
+    if raw and (prompt := raw.strip()):
+        message("user", prompt)
+        try:
+            with st.spinner("Preparing your reply…"):
+                data = client.send_message(session.active, prompt)
         except httpx.HTTPError as exc:
-            st.error(f"FastAPI backend request failed: {exc}")
-            st.stop()
-
-        st.session_state.messages.append({"role": "user", "content": prompt})
-        reply = data["reply"]
-        st.session_state.lead_state = data["state"]
-        st.session_state.traces.append(data["trace"])
-
-        st.session_state.messages.append({"role": "assistant", "content": reply})
+            if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 404:
+                chat["expired"] = True
+            else:
+                chat["draft"] = prompt
+                session.notice = "Your message couldn’t be sent. Please try again."
+            st.rerun()
+        messages.extend([
+            {"role": "user", "content": prompt},
+            {"role": "assistant", "content": data["reply"]},
+        ])
+        chat.update(state=data["state"], updated=datetime.now())
         st.rerun()
 
 
 if __name__ == "__main__":
     render_app()
+

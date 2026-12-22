@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Flow and step-by-step walkthroughs · Commversion interview prep</title>
+<style>
+:root{--ink:#1d232b;--muted:#5a6573;--line:#dfe3e8;--bg:#fbfbf9;--card:#fff;--accent:#1f5f8b;--accent2:#7a4b9c;--code:#f2f4f7;--warn:#9a3b12}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header.top{position:sticky;top:0;z-index:5;background:#16324a;color:#fff;padding:.4rem 1rem .5rem;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+header.top nav{display:flex;flex-wrap:wrap;gap:.25rem .9rem}
+header.top nav a{color:#cfe3f4;text-decoration:none;font-weight:600;font-size:.92rem;padding:.15rem 0}
+header.top nav a[aria-current=page]{color:#fff;border-bottom:2px solid #ffd479}
+header.top .snap{margin:.25rem 0 0;font-size:.75rem;color:#b9cbdb;word-break:break-all}
+header.top .snap code{background:none;color:#ffd479;padding:0}
+main{max-width:1080px;margin:0 auto;padding:1.2rem 1rem 2rem}
+h1{font-size:1.75rem;line-height:1.2;margin:.6rem 0 .3rem}
+h2{font-size:1.3rem;margin:2rem 0 .5rem;padding-top:.4rem;border-top:1px solid var(--line)}
+h3{font-size:1.07rem;margin:1.3rem 0 .4rem}
+h2,h3{scroll-margin-top:5rem}
+p,li{max-width:78ch}
+.lede{color:var(--muted);font-size:1.02rem}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:.86em;background:var(--code);padding:.05em .3em;border-radius:3px}
+pre{background:#0f1720;color:#e6edf3;padding:.8rem 1rem;border-radius:6px;overflow-x:auto;font-size:.82rem;line-height:1.45;max-width:100%}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+a.src{text-decoration:none;border-bottom:1px dotted var(--accent);white-space:normal}
+a.src code{background:#e8f0f7;color:#0e4467}
+a.src .loc{font-size:.78em;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:.08rem .4rem;border-radius:999px;vertical-align:.1em;white-space:nowrap}
+.tag.v{background:#e3f1e6;color:#1d6b33}.tag.t{background:#e2eefb;color:#1b4f86}.tag.o{background:#dff4f4;color:#0f6464}
+.tag.s{background:#eef0f3;color:#46505c}.tag.i{background:#fff3d9;color:#8a5a00}.tag.p{background:#f1e6fa;color:#69358f}
+.tag.c{background:#fde7e1;color:#9a3b12}.tag.g{background:#fbe2e6;color:#9b1c35}
+.table-wrap{overflow-x:auto;margin:.6rem 0 1rem;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border-bottom:1px solid var(--line);padding:.45rem .55rem;text-align:left;vertical-align:top}
+th{background:#f3f5f8;font-weight:650;position:sticky;top:0}
+tr:last-child td{border-bottom:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;margin:.8rem 0}
+.say{background:#fffdf3;border-left:4px solid #e0b43a;padding:.7rem 1rem;border-radius:0 8px 8px 0;margin:.8rem 0}
+.say::before{content:"Say it";display:block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a6a00;margin-bottom:.2rem}
+.warn{background:#fff4f0;border-left:4px solid var(--warn);padding:.6rem 1rem;border-radius:0 8px 8px 0;margin:.8rem 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:.9rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:.55rem 0;padding:.2rem .9rem}
+details[open]{padding-bottom:.7rem}
+summary{cursor:pointer;font-weight:650;padding:.45rem 0}
+summary .q{font-weight:650}
+details .fu{border-top:1px dashed var(--line);margin-top:.6rem;padding-top:.5rem}
+details .fu b{color:var(--accent2)}
+.anchors{font-size:.85rem;color:var(--muted)}
+ol.path li,ul.tight li{margin:.2rem 0}
+/* static diagrams */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:.35rem;margin:.8rem 0}
+.flow .box{background:#fff;border:1.5px solid #8aa6bf;border-radius:8px;padding:.45rem .6rem;font-size:.82rem;min-width:120px;flex:1 1 120px}
+.flow .box b{display:block;font-size:.86rem}
+.flow .box small{color:var(--muted)}
+.flow .arrow{align-self:center;color:#6b7c8d;font-weight:700}
+.flow .box.dec{border-color:#d5a021;background:#fffaf0}
+.flow .box.end{border-color:#c0392b;background:#fdf0ef}
+.flow .box.ok{border-color:#2e7d4f;background:#eef8f1}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.6rem;margin:.8rem 0}
+.lane{border-radius:8px;padding:.6rem .7rem;font-size:.82rem;border:1px solid}
+.lane h4{margin:0 0 .3rem;font-size:.9rem}
+.lane.a{background:#eef4fc;border-color:#9bb8de}.lane.b{background:#ecf7f4;border-color:#8fc9b8}
+.lane.c{background:#f4f0fa;border-color:#b9a5d8}.lane.d{background:#fdf7ea;border-color:#e0c381}
+.lane.e{background:#eef8f0;border-color:#93c9a3}
+.stack{display:flex;flex-direction:column;gap:.3rem;margin:.8rem 0}
+.stack .layer{border:1.5px solid #8aa6bf;border-radius:8px;padding:.5rem .7rem;background:#fff;font-size:.85rem}
+.stack .down{text-align:center;color:#6b7c8d;font-size:.8rem}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:1rem;max-width:1080px;margin:0 auto}
+footer .credit{margin-top:.6rem}
+@media (max-width:640px){h1{font-size:1.4rem}th,td{padding:.35rem}.flow .arrow{transform:rotate(90deg);width:100%;text-align:center}}
+@media print{
+  header.top{position:static;background:none;color:#000;box-shadow:none;border-bottom:1px solid #999}
+  header.top nav{display:none}
+  header.top .snap,header.top .snap code{color:#000}
+  body{background:#fff;font-size:10.5pt}
+  main{max-width:none;padding:0}
+  a.src{border:none;color:#000}
+  pre{background:#f4f4f4;color:#000;border:1px solid #ccc;white-space:pre-wrap}
+  details{border:1px solid #ccc;break-inside:avoid}
+  h2{break-after:avoid}
+  .table-wrap{overflow:visible;border:none}
+  th{position:static}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <nav aria-label="Study guide pages"><a href="index.html">Briefing</a><a href="01-problem-and-approach.html">01 Requirements</a><a href="02-architecture-and-code-map.html">02 Architecture</a><a href="03-flow-and-live-walkthroughs.html" aria-current="page">03 Walkthroughs</a><a href="04-llm-rag-and-data.html">04 LLM &amp; RAG</a><a href="05-tests-failures-and-production.html">05 Tests &amp; Prod</a><a href="06-mock-interview-and-demo.html">06 Mock &amp; Demo</a></nav>
+  <p class="snap">Reference snapshot <code>c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379</code> (main, c9801a2) · Ashcombe &amp; Rowe Estates lead-qualification chatbot</p>
+</header>
+<main>
+<h1 id="top">03 · Flow and step-by-step walkthroughs</h1>
+<p class="lede">Each row reads: user message → extraction → step before → gates and lookups → step after → reply → trace. Rows marked <span class="tag o">Observed run</span> come from offline runs today (heuristic NLU and local MiniLM embeddings, at c9801a2). With a live LLM, extraction can differ; the flow after extraction is identical.</p>
+
+<h2 id="lane-map">Lane map</h2>
+<div class="lanes">
+<div class="lane a"><h4>A · New-build</h4>A1 budget → <b>A2 ≥ £1m</b> (else M1) → A3 postcode → <b>A4 listed?</b> (else M2) → <b>A5 available ≤ budget?</b> (else M3) → A6 show ≤5 → E</div>
+<div class="lane b"><h4>B · Resale</h4>B1 budget (recorded only) → B2 postcode → <b>B3 listed?</b> (else M2) → <b>B4 available?</b> (else M3) → B5 show ≤5 → E</div>
+<div class="lane c"><h4>C · Specific property</h4>C1 which? → <b>C2 found?</b> (retry once → New/resale; several → pick) → <b>C3 available?</b> yes → C4 details → E · no → C5 budget → C6 (category inferred): resale → B2 · new-build &lt;£1m → M1 · ≥£1m → A3</div>
+<div class="lane d"><h4>D · Seller</h4>D1 postcode → <b>D2 in coverage?</b> yes → E · no → M2</div>
+<div class="lane e"><h4>E · Contact &amp; close</h4>E1 phone → E2 email → E3 "24 hours… anything else?" · yes → Buy or sell (name, phone, email kept) · no → Goodbye</div>
+</div>
+<p class="anchors">Start: ASK_NAME → BUY_OR_SELL → (sell → D1) · (buy → SPECIFIC_PROPERTY → yes C1 / no NEW_OR_RESALE → A1 | B1). Enum: <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L22-L52" target="_blank" rel="noopener"><code>Step</code> <span class="loc">backend/core/flow.py:22-52</span></a>.</p>
+
+<h2 id="w-faq">Walkthrough 1: qualified new-build buyer, pure FAQ mid-flow <span class="tag o">Observed run</span></h2>
+<div class="table-wrap"><table>
+<tr><th>Message</th><th>Kind · fields</th><th>Before</th><th>Gates / lookups</th><th>After</th><th>Reply (short)</th><th>Trace</th></tr>
+<tr><td>Alice</td><td>flow_answer · name=Alice</td><td>ASK_NAME</td><td>—</td><td>BUY_OR_SELL</td><td>"Thanks, Alice. Are you looking to buy or sell…"</td><td>tools []</td></tr>
+<tr><td>I want to buy</td><td>flow_answer · intent=buy</td><td>BUY_OR_SELL</td><td>—</td><td>SPECIFIC_PROPERTY</td><td>"…do you have a specific property in mind?"</td><td>[]</td></tr>
+<tr><td>no</td><td>flow_answer · has_specific_property=False</td><td>SPECIFIC_PROPERTY</td><td>—</td><td>NEW_OR_RESALE</td><td>"…new-build or a resale home?"</td><td>[]</td></tr>
+<tr><td>new-build</td><td>flow_answer · listing_category=new_build</td><td>NEW_OR_RESALE</td><td>—</td><td>A1_ASK_BUDGET</td><td>"Alice, what is your budget?"</td><td>[]</td></tr>
+<tr><td><b>What are your Chelsea branch opening hours?</b></td><td><b>faq_question</b> · side_question_text</td><td>A1_ASK_BUDGET</td><td><code>_resolve_interrupt</code> → FAISS top-3 under the threshold → FAQ-023. <b>Flow not called.</b></td><td><b>A1_ASK_BUDGET</b></td><td>"Chelsea branch: Monday to Friday 9:00 am - 7:00 pm, … <i>To continue where we left off —</i> Alice, what is your budget?"</td><td>tools [faq_rag] · 18.8 ms</td></tr>
+<tr><td>£1.5m</td><td>flow_answer · budget_text</td><td>A1</td><td>A2: 1,500,000 ≥ 1,000,000 ✓</td><td>A3_ASK_POSTCODE</td><td>"…postcode of your location of interest?"</td><td>[]</td></tr>
+<tr><td>sw3 3rb</td><td>flow_answer · postcode=SW3 3RB</td><td>A3</td><td>A4: 5 new-build rows ✓ · A5: available ≤ £1.5m → AR-0002 £1.23m, AR-0001 £1.33m (AR-0004 £1.615m over budget, AR-0005 under offer)</td><td>E1_ASK_PHONE</td><td>"Great news, Alice! Here are 2 matching available properties in SW3 3RB: … can I get your phone number?"</td><td>[properties_search] · qualified=True</td></tr>
+<tr><td>07700 900123</td><td>phone_text</td><td>E1</td><td><code>validate_phone</code> → saved</td><td>E2_ASK_EMAIL</td><td>"…email address?"</td><td>[]</td></tr>
+<tr><td>alice@example.com</td><td>email_text</td><td>E2</td><td><code>validate_email</code> → saved</td><td>E3_REASSIST</td><td>"Someone will get in touch within 24 hours…"</td><td>[]</td></tr>
+</table></div>
+<p>Code for the pure resume: <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L216-L221" target="_blank" rel="noopener"><code>elif side_answer → prompt_for_step(current_step)</code> <span class="loc">backend/core/engine.py:216-221</span></a>. Kinds that don't advance the flow never call <code>advance_conversation</code> (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/engine.py#L199" target="_blank" rel="noopener"><code>if message_kind in _FLOW_ADVANCING_KINDS</code> <span class="loc">backend/core/engine.py:199</span></a>). <span class="tag t">Covered by a test</span> Eval scenario 1 asserts "9:00 am", "7:00 pm" and "budget" on that turn (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/scripts/eval.py#L27-L49" target="_blank" rel="noopener"><code>SCENARIOS Lane A + FAQ</code> <span class="loc">backend/scripts/eval.py:27-49</span></a>).</p>
+
+<h2 id="w-mixed">Walkthrough 2: mixed answer plus question that advances the flow <span class="tag o">Observed run</span></h2>
+<div class="table-wrap"><table>
+<tr><th>Message</th><th>Kind · fields</th><th>Before</th><th>Gates / lookups</th><th>After</th><th>Reply</th><th>Trace</th></tr>
+<tr><td><b>£1.5m, and what are the Chelsea branch opening hours?</b></td><td><b>mixed_answer_and_question</b> · budget_text + side_question_text</td><td>A1_ASK_BUDGET</td><td>1) FAQ path → FAQ-023 · 2) flow: A2 ✓, store budget, no postcode → stop</td><td><b>A3_ASK_POSTCODE</b></td><td>Hours, then "To continue where we left off — Alice, what is the postcode…"</td><td>[faq_rag] · 25.0 ms</td></tr>
+</table></div>
+<ul class="tight">
+<li>How the heuristic decides "mixed": the message contains a question or an FAQ keyword <i>and</i> there's a valid answer for the current step (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/nlu.py#L186-L205" target="_blank" rel="noopener"><code>has_step_answer</code> <span class="loc">backend/core/nlu.py:186-205</span></a>). With the LLM, the system prompt asks for the same distinction (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/nlu.py#L31-L32" target="_blank" rel="noopener"><code>_NLU_SYSTEM_PROMPT mixed rule</code> <span class="loc">backend/core/nlu.py:31-32</span></a>).</li>
+<li>When the mixed turn ends the conversation, "To continue…" is dropped: "£5k, also what are your branch hours?" → M1 without a resume phrase. <span class="tag t">Covered by a test</span> <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_flow_and_graph.py#L196-L217" target="_blank" rel="noopener"><code>test_lowercase_surname_property_questions_and_terminal_mixed_turn</code> <span class="loc">tests/test_flow_and_graph.py:196-217</span></a></li>
+<li>Property variant: "My budget is £2m, and how many bathrooms does Rosemount House have?" → <code>property_lookup</code>, budget saved, A3. <span class="tag t">Covered by a test</span> <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_e2e_comprehensive.py#L92-L109" target="_blank" rel="noopener"><code>test_mixed_turn_answers_step_and_looks_up_named_property</code> <span class="loc">tests/test_e2e_comprehensive.py:92-109</span></a></li>
+<li>At C1: "Rosemount House, and what are your selling fees?" answers the fees from the FAQ <i>and</i> selects AR-0008. The <code>is_agency_faq_side</code> check stops the side answer from turning into a property lookup (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/nlu.py#L292-L308" target="_blank" rel="noopener"><code>is_agency_faq_side</code> <span class="loc">backend/core/nlu.py:292-308</span></a>). <span class="tag t">Covered by a test</span> <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_flow_and_graph.py#L285-L294" target="_blank" rel="noopener"><code>C1 mixed in test_e3_reassist…</code> <span class="loc">tests/test_flow_and_graph.py:285-294</span></a></li>
+</ul>
+
+<h2 id="w-resale">Walkthrough 3: resale buyer below £1m <span class="tag o">Observed run</span></h2>
+<div class="table-wrap"><table>
+<tr><th>Message</th><th>Kind · fields</th><th>Before</th><th>Gates / lookups</th><th>After</th><th>Reply</th><th>Trace</th></tr>
+<tr><td>resale</td><td>listing_category=resale</td><td>NEW_OR_RESALE</td><td>—</td><td>B1_ASK_BUDGET</td><td>"Elena, what is your budget?"</td><td>[]</td></tr>
+<tr><td>£600k</td><td>budget_text</td><td>B1</td><td><b>No floor.</b> Stored only.</td><td>B2_ASK_POSTCODE</td><td>"…postcode…?"</td><td>[]</td></tr>
+<tr><td>SW10 9RR</td><td>postcode</td><td>B2</td><td>B3: 4 resale rows ✓ · B4: available → AR-0018 £550k, AR-0016 £1.155m, AR-0017 £4.255m. AR-0015 under offer excluded. <code>max_budget_gbp=None</code>.</td><td>E1_ASK_PHONE</td><td>"Great news, Elena! Here are 3 matching available properties…"</td><td>[properties_search]</td></tr>
+</table></div>
+<p><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L598-L618" target="_blank" rel="noopener"><code>B2 branch: max_budget_gbp=None</code> <span class="loc">backend/core/flow.py:598-618</span></a> <span class="tag v">Verified in code</span> · <span class="tag t">Covered by a test</span> <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_flow_and_graph.py#L75-L86" target="_blank" rel="noopener"><code>test_lane_b_resale_no_minimum_budget</code> <span class="loc">tests/test_flow_and_graph.py:75-86</span></a>. "Show me resale homes under £1m" is <b>not</b> a rule override (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_flow_and_graph.py#L243-L251" target="_blank" rel="noopener"><code>test_resale_under_1m_not_blocked…</code> <span class="loc">tests/test_flow_and_graph.py:243-251</span></a>). Talking point: "recorded only" is literal, so over-budget homes are listed. <span class="tag c">Needs my confirmation</span></p>
+
+<h2 id="w-c5">Walkthrough 4: Lane C sold property, budget captured once and reused <span class="tag o">Observed run</span></h2>
+<div class="table-wrap"><table>
+<tr><th>Message</th><th>Kind · fields</th><th>Before</th><th>Gates / lookups</th><th>After</th><th>Reply</th><th>Trace</th></tr>
+<tr><td>yes</td><td>has_specific_property=True</td><td>SPECIFIC_PROPERTY</td><td>—</td><td>C1_ASK_PROPERTY</td><td>"Henry, which property is it?"</td><td>[]</td></tr>
+<tr><td>Townhouse 2, Riverside Quarter</td><td>specific_property_query</td><td>C1</td><td><code>lookup_specific</code> → exact name → AR-0012 (new_build, <b>sold</b>, £3.565m) → C3 no → C5. Stores <code>selected_property_id</code> and <code>specific_property_category=new_build</code>.</td><td>C5_ASK_BUDGET</td><td>"Sorry, Townhouse 2, Riverside Quarter is currently sold. I can help you find a similar home. What's your budget?"</td><td>[property_lookup]</td></tr>
+<tr><td>£2m</td><td>budget_text</td><td>C5</td><td>C6 inferred: category new_build, £2m ≥ £1m → A3. <code>data.budget_gbp=2000000</code>, <code>listing_category=new_build</code>.</td><td><b>A3_ASK_POSTCODE</b></td><td>"Henry, what is the postcode…?" (<b>no second budget question</b>)</td><td>[]</td></tr>
+<tr><td>SW3 3RB</td><td>postcode</td><td>A3</td><td>Search uses <code>data.budget_gbp</code> (the C5 budget) → AR-0002, AR-0001, AR-0004 (AR-0003 £2.075m over)</td><td>E1_ASK_PHONE</td><td>3 matches + phone prompt</td><td>[properties_search]</td></tr>
+</table></div>
+<ul class="tight">
+<li>Code: <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L683-L711" target="_blank" rel="noopener"><code>C5 branch</code> <span class="loc">backend/core/flow.py:683-711</span></a>; the budget reaches the search through <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L580" target="_blank" rel="noopener"><code>max_budget_gbp=data.budget_gbp</code> <span class="loc">backend/core/flow.py:580</span></a>. <span class="tag t">Covered by a test</span> <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_flow_and_graph.py#L117-L129" target="_blank" rel="noopener"><code>test_lane_c_sold_property_re_routes_without_reasking_budget</code> <span class="loc">tests/test_flow_and_graph.py:117-129</span></a> · eval <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/scripts/eval.py#L132-L153" target="_blank" rel="noopener"><code>Henry scenario</code> <span class="loc">backend/scripts/eval.py:132-153</span></a>.</li>
+<li>Resale variant: 87 Church Row (AR-0043, under offer) → C5 → £600k → <b>B2</b> → NW3 2LD → 79 Church Row. <span class="tag t">Covered by a test</span> <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_e2e_comprehensive.py#L143-L163" target="_blank" rel="noopener"><code>test_lane_c_under_offer_resale_routes_to_b2_without_reasking_budget</code> <span class="loc">tests/test_e2e_comprehensive.py:143-163</span></a></li>
+<li>Multi-slot variant: "AR-0005 with budget £1.8m" at C1 goes to C5 and then <i>continues</i> to A3 in one turn, keeping the "under offer" explanation. <span class="tag t">Covered by a test</span> <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_flow_and_graph.py#L253-L261" target="_blank" rel="noopener"><code>multi-slot C5</code> <span class="loc">tests/test_flow_and_graph.py:253-261</span></a></li>
+<li>Available variant: "Rosemount House" (AR-0008, resale, available, £3.345m) → C4 details → E1 directly. <span class="tag t">Covered by a test</span> <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_e2e_comprehensive.py#L78-L89" target="_blank" rel="noopener"><code>test_first_message_names_property_jumps_to_lane_c</code> <span class="loc">tests/test_e2e_comprehensive.py:78-89</span></a></li>
+</ul>
+
+<h2 id="w-seller">Walkthrough 5: seller with a covered postcode <span class="tag o">Observed run</span></h2>
+<div class="table-wrap"><table>
+<tr><th>Message</th><th>Kind · fields</th><th>Before</th><th>Gates / lookups</th><th>After</th><th>Reply</th><th>Trace</th></tr>
+<tr><td>sell</td><td>intent=sell</td><td>BUY_OR_SELL</td><td>—</td><td>D1_ASK_POSTCODE</td><td>"Ivy, what is your postcode?"</td><td>[]</td></tr>
+<tr><td>gu5 7aq</td><td>postcode=GU5 7AQ</td><td>D1</td><td><code>normalize_postcode</code> → <code>SellerCoverageChecker.is_covered</code> → in set ✓ → <code>_enter_lane_e</code></td><td>E1_ASK_PHONE</td><td>"Good news, Ivy—we cover GU5 7AQ for property sales! … phone number?"</td><td>[seller_coverage_check]</td></tr>
+<tr><td>07700 900222</td><td>phone</td><td>E1</td><td>Saved at <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L745" target="_blank" rel="noopener"><code>data.phone = phone</code> <span class="loc">backend/core/flow.py:745</span></a></td><td>E2</td><td>"…email address?"</td><td>[]</td></tr>
+<tr><td>ivy@example.com</td><td>email</td><td>E2</td><td>Saved at <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L763" target="_blank" rel="noopener"><code>data.email = email</code> <span class="loc">backend/core/flow.py:763</span></a></td><td>E3_REASSIST</td><td>"Someone will get in touch within 24 hours…"</td><td>[]</td></tr>
+</table></div>
+<p>One-turn variant: "I want to sell my property in GU5 7AQ" at BUY_OR_SELL → D1 → covered → E1. <span class="tag t">Covered by a test</span> <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_e2e_comprehensive.py#L112-L121" target="_blank" rel="noopener"><code>test_multi_slot_seller_turn_records_seller_coverage_tool</code> <span class="loc">tests/test_e2e_comprehensive.py:112-121</span></a></p>
+
+<h2 id="closings">Closings M1 / M2 / M3, as the code defines them</h2>
+<div class="table-wrap"><table>
+<tr><th>Code</th><th>Exact condition</th><th>Where</th><th>Example (repo data)</th></tr>
+<tr><td><b>M1</b></td><td>New-build budget &lt; <code>new_build_min_budget_gbp</code> (1,000,000) at A1 or C5</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L552-L556" target="_blank" rel="noopener"><code>A1</code> <span class="loc">backend/core/flow.py:552-556</span></a> · <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L694-L700" target="_blank" rel="noopener"><code>C5</code> <span class="loc">backend/core/flow.py:694-700</span></a></td><td>£999,999 or 950k → M1 <span class="tag o">Observed run</span><span class="tag t">Covered by a test</span></td></tr>
+<tr><td><b>M2 (buyer)</b></td><td><b>No rows</b> where <code>listing_category == requested</code> and <code>postcode == normalised</code>, <i>in any status</i></td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/knowledge_base.py#L187-L198" target="_blank" rel="noopener"><code>at_postcode / has_any_at_postcode</code> <span class="loc">backend/core/knowledge_base.py:187-198</span></a> → <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L311-L316" target="_blank" rel="noopener"><code>M2</code> <span class="loc">backend/core/flow.py:311-316</span></a></td><td>New-build at SW10 2FE (resale rows only) → M2 (eval Cara)</td></tr>
+<tr><td><b>M3 (buyer)</b></td><td>Rows exist at that postcode and category, but none are <code>available</code> (and, for Lane A, none ≤ budget)</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/knowledge_base.py#L200-L202" target="_blank" rel="noopener"><code>available + budget filter</code> <span class="loc">backend/core/knowledge_base.py:200-202</span></a> → <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L318-L323" target="_blank" rel="noopener"><code>M3</code> <span class="loc">backend/core/flow.py:318-323</span></a></td><td>SW3 4RR new-build at £1.2m (cheapest £2.7m) · GU1 9QZ resale, all 5 sold · <b>£1,000,000 at SW3 3RB</b> <span class="tag o">Observed run</span></td></tr>
+<tr><td><b>M2 (seller)</b></td><td>Normalised postcode not in the coverage set</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L724-L729" target="_blank" rel="noopener"><code>D1 M2</code> <span class="loc">backend/core/flow.py:724-729</span></a></td><td>E1 6AN → M2</td></tr>
+</table></div>
+<p>All closings set <code>qualified=False</code>, <code>current_step=ENDED</code> and <code>closing_code</code>, and add "Please call our head office on 020 7946 0100. Goodbye." (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L185-L192" target="_blank" rel="noopener"><code>_closing_message</code> <span class="loc">backend/core/flow.py:185-192</span></a>). After that every message gets "This conversation has ended…" <span class="tag o">Observed run</span></p>
+
+<h2 id="retries">Where invalid input is retried</h2>
+<div class="table-wrap"><table>
+<tr><th>Step</th><th>Validator</th><th>Bad input → reply (step unchanged)</th><th>Cap</th></tr>
+<tr><td>A1 / B1 / C5</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L248-L258" target="_blank" rel="noopener"><code>_require_valid_budget</code> <span class="loc">backend/core/flow.py:248-258</span></a> → <code>parse_budget_gbp(budget_text or raw)</code></td><td>"lots of money" → "Sorry, I didn't catch a valid budget amount (for example, £1.2m or £950,000). What is your budget?" <span class="tag o">Observed run</span></td><td>None</td></tr>
+<tr><td>A3 / B2 / D1</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L261-L271" target="_blank" rel="noopener"><code>_require_valid_postcode</code> <span class="loc">backend/core/flow.py:261-271</span></a> (full UK postcode regex)</td><td>"London" → "Please enter a valid full UK postcode (for example, SW3 3RB or NW3 2LS)…" <span class="tag o">Observed run</span><span class="tag t">Covered by a test</span></td><td>None</td></tr>
+<tr><td>E1</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/validators.py#L95-L106" target="_blank" rel="noopener"><code>validate_phone</code> <span class="loc">backend/core/validators.py:95-106</span></a> (10–15 digits)</td><td>"123" → "That doesn't look like a valid phone number…" <span class="tag o">Observed run</span><span class="tag t">Covered by a test</span></td><td>None</td></tr>
+<tr><td>E2</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/validators.py#L109-L116" target="_blank" rel="noopener"><code>validate_email</code> <span class="loc">backend/core/validators.py:109-116</span></a></td><td>"notanemail" → "That doesn't look like a valid email address…" <span class="tag o">Observed run</span><span class="tag t">Covered by a test</span></td><td>None</td></tr>
+<tr><td>C1</td><td><code>lookup_specific</code></td><td>No match → C1_RETRY_PROPERTY "…once more?"; second miss → NEW_OR_RESALE</td><td><b>1 retry</b> <span class="tag t">Covered by a test</span></td></tr>
+<tr><td>C1_DISAMBIGUATE</td><td>Number 1..n or a narrower name</td><td>"I didn't catch which property you meant…" + list</td><td>None</td></tr>
+</table></div>
+
+<h2 id="multislot">Multi-slot turns</h2>
+<p><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L467" target="_blank" rel="noopener"><code>for _ in range(8)</code> <span class="loc">backend/core/flow.py:467</span></a> re-runs the step switch. A branch <code>continue</code>s only when the <i>next</i> step's slot is already in this message; otherwise it returns that step's prompt. Every gate still runs in order. Examples:</p>
+<ul class="tight">
+<li>"My name is alice smith and I want to buy" → name stored, BUY_OR_SELL → SPECIFIC_PROPERTY. <span class="tag t">Covered by a test</span> <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_flow_and_graph.py#L201-L203" target="_blank" rel="noopener"><code>Alice Smith</code> <span class="loc">tests/test_flow_and_graph.py:201-203</span></a></li>
+<li>"Hi, my name is Alice and I want to ask about Rosemount House" → ASK_NAME → BUY_OR_SELL (the named property implies buy) → C1 → found, available → E1, in <b>one turn</b>. <span class="tag t">Covered by a test</span></li>
+<li>Consumed slots are cleared locally (<code>budget_text = None</code>), so the same text can't be applied twice. Eight iterations is a safety bound, not a business rule. <span class="tag i">Inferred rationale</span></li>
+</ul>
+
+<h2 id="mindchange">Intent changes (mind change), and a bug to own</h2>
+<p><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L405-L424" target="_blank" rel="noopener"><code>apply_mind_change</code> <span class="loc">backend/core/flow.py:405-424</span></a> resets the journey slots (keeping name, phone and email) and jumps to D1, SPECIFIC_PROPERTY, A1, B1 or C1. It's ignored at E3 (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L458" target="_blank" rel="noopener"><code>guard</code> <span class="loc">backend/core/flow.py:458</span></a>). The heuristic detects it only with "actually / changed my mind / instead / switch", and never at ASK_NAME, BUY_OR_SELL or E3 (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/nlu.py#L89-L100" target="_blank" rel="noopener"><code>mind change regex</code> <span class="loc">backend/core/nlu.py:89-100</span></a>).</p>
+<div class="warn"><b>Observed bug.</b> After <code>apply_mind_change</code>, the loop runs the <i>new</i> step against the <i>same</i> message. "Actually I'd rather look at resale instead" at A3 → B1, and the reply is <b>"Sorry, I didn't catch a valid budget amount…"</b>. "Actually, I changed my mind—I want to sell my home instead" → D1, and the reply is <b>"Please enter a valid full UK postcode…"</b>. <span class="tag o">Observed run</span> The test <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_flow_and_graph.py#L161-L164" target="_blank" rel="noopener"><code>test_mid_flow_faq_and_mind_change</code> <span class="loc">tests/test_flow_and_graph.py:161-164</span></a> only checks that <code>"postcode"</code> appears, so it passes on the error message. <span class="tag g">Gap / mismatch</span><br>
+<b>Fix</b> <span class="tag p">Proposed improvement</span>: after a mind change, return <code>prompt_for_step(new_step)</code> unless the message already carries that step's slot. Assert the exact prompt in the test.</div>
+
+<h2 id="e3">E3 reassist: what's preserved and what's cleared</h2>
+<div class="table-wrap"><table>
+<tr><th>Input at E3</th><th>Result</th><th>State effect</th></tr>
+<tr><td><code>yes_no == "no"</code> (even "No, I don't want to buy or sell anything else")</td><td>ENDED, <code>closing_code=GOODBYE</code></td><td><code>qualified</code> stays True <span class="tag t">Covered by a test</span></td></tr>
+<tr><td>"yes", or any intent, category or property</td><td><code>_reset_journey_slots</code> → BUY_OR_SELL, and continues if a slot was given ("Yes, a new-build" → A1)</td><td><b>Kept:</b> name, phone, email. <b>Cleared:</b> intent, category, budget, postcode, property ids, matches, <code>closing_code</code>, and <b><code>qualified=False</code></b> (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L226-L237" target="_blank" rel="noopener"><code>_reset_journey_slots</code> <span class="loc">backend/core/flow.py:226-237</span></a>)</td></tr>
+<tr><td>Anything else</td><td>"Is there anything else I can help you with?"</td><td>None</td></tr>
+<tr><td>Second qualification with phone and email kept</td><td><code>_enter_lane_e</code> goes straight to E3 and reads back "I already have your contact details on file (… / …)"</td><td><span class="tag t">Covered by a test</span> <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/tests/test_e2e_comprehensive.py#L166-L188" target="_blank" rel="noopener"><code>test_reassist_keeps_contact_details_across_second_journey</code> <span class="loc">tests/test_e2e_comprehensive.py:166-188</span></a></td></tr>
+</table></div>
+<p>Interview point <span class="tag i">Inferred rationale</span>: because reassist resets <code>qualified</code>, a visitor who qualified as a seller and then ends a second buyer journey with M2 finishes with <code>qualified=False</code> and phone and email on file. A CRM handoff must fire at the moment of qualification (E2 → E3), not read the final state.</p>
+
+<h2 id="lane-e-entry">Exactly when Lane E starts and contacts are saved</h2>
+<ol class="tight">
+<li>The <b>only</b> function that sets <code>qualified=True</code> and E1/E2/E3 is <a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L274-L290" target="_blank" rel="noopener"><code>_enter_lane_e</code> <span class="loc">backend/core/flow.py:274-290</span></a>.</li>
+<li>It's called from: buyer search with ≥1 match (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L325-L332" target="_blank" rel="noopener"><code>A6/B5</code> <span class="loc">backend/core/flow.py:325-332</span></a>); specific property available (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L386-L393" target="_blank" rel="noopener"><code>C4</code> <span class="loc">backend/core/flow.py:386-393</span></a>); seller covered (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L731-L734" target="_blank" rel="noopener"><code>D2 yes</code> <span class="loc">backend/core/flow.py:731-734</span></a>).</li>
+<li>Phone is saved only in the E1 branch (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L737-L753" target="_blank" rel="noopener"><code>E1</code> <span class="loc">backend/core/flow.py:737-753</span></a>); email only in E2 (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L755-L766" target="_blank" rel="noopener"><code>E2</code> <span class="loc">backend/core/flow.py:755-766</span></a>). Contact slots extracted at any other step are held in locals and discarded.</li>
+</ol>
+
+<h2 id="boundaries">Boundary examples</h2>
+<div class="table-wrap"><table>
+<tr><th>Input</th><th>Result</th><th>Why</th></tr>
+<tr><td>New-build £999,999</td><td>M1 <span class="tag o">Observed run</span></td><td><code>999999 &lt; 1000000</code></td></tr>
+<tr><td>New-build £1,000,000, SW3 3RB</td><td>Passes A2 → <b>M3</b> <span class="tag o">Observed run</span></td><td>The floor is inclusive, but the cheapest available there is £1,230,000. Not tested. <span class="tag g">Gap / mismatch</span></td></tr>
+<tr><td>New-build £1.23m, SW3 3RB</td><td>Exactly 1 match, AR-0002 at £1,230,000 <span class="tag o">Observed run</span></td><td><code>price_gbp &lt;= max_budget_gbp</code> is inclusive at the asking price</td></tr>
+<tr><td>£3m at SW3 3RB</td><td>4 matches; AR-0005 (under offer, £2.86m) never shown <span class="tag t">Covered by a test</span></td><td>Status filter before budget</td></tr>
+<tr><td>Rosemount House vs Townhouse 2, Riverside Quarter</td><td>Available → C4 → E1 · sold → C5 budget</td><td><a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/flow.py#L386" target="_blank" rel="noopener"><code>prop.status == &quot;available&quot;</code> <span class="loc">backend/core/flow.py:386</span></a></td></tr>
+<tr><td>"07700 900222" typed at A1</td><td><b>M1</b>: parsed as £900,222 <span class="tag o">Observed run</span></td><td>"07700" is skipped (leading zero) but "900222" is accepted as a bare number ≥ 10,000 (<a class="src" href="https://github.com/Nitsh-kumar/commversion_assignment/blob/c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379/backend/core/validators.py#L65-L77" target="_blank" rel="noopener"><code>bare_fallback</code> <span class="loc">backend/core/validators.py:65-77</span></a>). With an LLM, the flow still falls back to parsing the raw text when <code>budget_text</code> is empty. <span class="tag g">Gap / mismatch</span></td></tr>
+<tr><td>"3 bedrooms" at A1</td><td>Reprompt</td><td>Bare numbers &lt; 10,000 ignored <span class="tag t">Covered by a test</span></td></tr>
+</table></div>
+
+</main>
+<footer>
+  <p>Evidence links are pinned to commit <code>c9801a2adf6c4e6b75e5a6dfb46aebed1fc82379</code> and open on GitHub. Labels:
+  <span class="tag v">Verified in code</span> <span class="tag t">Covered by a test</span>
+  <span class="tag o">Observed run</span> <span class="tag s">Source inspection</span>
+  <span class="tag i">Inferred rationale</span> <span class="tag p">Proposed improvement</span>
+  <span class="tag c">Needs my confirmation</span> <span class="tag g">Gap / mismatch</span>.
+  All visitor names, phones and emails are synthetic repo fixtures.</p>
+  <p class="credit">Created by Blane Warrene, blanewarrene.com</p>
+</footer>
+<script>
+/* print: open every collapsible answer */
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>{d.dataset.wasOpen=d.open;d.open=true}));
+window.addEventListener('afterprint',()=>document.querySelectorAll('details').forEach(d=>{d.open=d.dataset.wasOpen==='true'}));
+</script>
+</body>
+</html>

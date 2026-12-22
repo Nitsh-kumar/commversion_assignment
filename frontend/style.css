@@ -1,0 +1,74 @@
+:root { --ink:#192f30; --pine:#126356; --line:#dbe5e2; --secondary:#566967 }
+.stApp, [data-testid=stBottom]>div {background:white;color:var(--ink);color-scheme:light}
+::selection {background:#cde9de;color:var(--ink)}
+* {scrollbar-color:#bccfc8 transparent;caret-color:var(--pine)}
+[data-testid=stHeader] {background:transparent;pointer-events:none;left:0;right:auto}
+[data-testid=stHeader] button {pointer-events:auto}
+[data-testid=stToolbar]:not(:has([data-testid=stExpandSidebarButton])), [data-testid=stToolbarActions], [data-testid=stMainMenu], [data-testid=stDecoration], [data-testid=stSidebarResizeHandle] {display:none}
+[data-testid=stSidebar] {order:2;background:#f6f8f7;color:var(--ink);border-left:1px solid #e3eae7}
+[data-testid=stSidebar][data-collapsed=false] {width:300px!important}
+[data-testid=stSidebar][data-collapsed=true] {display:none}
+[data-testid=stSidebarHeader] {position:absolute;right:18px;top:24px;width:auto;margin:0;padding:0;z-index:2}
+[data-testid=stSidebarCollapseButton] {visibility:visible;opacity:1;transform:scaleX(-1)}
+[data-testid=stSidebarUserContent] {padding:1.9rem 0}
+[data-testid=stSidebarUserContent] [data-testid=stVerticalBlock] {gap:.5rem}
+.history-title {font-size:1.28rem;font-weight:600;margin:0 0 17px 3px}
+.recent {color:var(--secondary);font-size:.91rem;font-weight:600;margin:22px 0 5px 4px}
+.stApp button:is([kind=primary],[kind=secondary]) {color:var(--ink);background:white;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:.45rem .9rem;font-weight:500}
+.stApp button:is([kind=primary],[kind=secondary]):hover {background:#f2f8f5;border-color:#97b9af;color:var(--pine)}
+.stApp button:is([kind=primary],[kind=secondary]):focus-visible {outline:3px solid #6aafa1;outline-offset:2px}
+.stApp button[kind=primary] {background:var(--pine);color:white;border:0}
+.stApp button[kind=primary]:hover {background:#0c5146}
+[data-testid=stSidebar] button[kind=secondary] {border:0;background:transparent;justify-content:start;text-align:left;padding:10px 13px}
+[data-testid=stSidebar] button[kind=secondary] p {overflow-wrap:anywhere;line-height:1.25}
+[data-testid=stSidebar] button[kind=secondary]:hover {background:#ebf1ee}
+[data-testid=stSidebar] [class*=st-key-current_] button[kind] {background:#e1efea;color:#11594d;font-weight:600}
+[data-testid=stSidebar] [data-testid=stCaptionContainer] {margin:20px 4px;color:var(--secondary);line-height:1.4}
+[data-testid=stMainBlockContainer] {padding:26px 38px 50px;max-width:none}
+.brand {width:241px;display:block}
+.terrace {width:286px;display:block;margin:auto}
+.st-key-welcome {max-width:710px;margin: max(24px, calc(46dvh - 265px)) auto 0;gap:0}
+.st-key-welcome h1 {font:500 2.85rem/1.18 "Source Serif",Georgia,serif;letter-spacing:-.032em;margin:0;padding:22px 0 10px;text-align:center;color:var(--ink)}
+.st-key-welcome p {color:var(--secondary);text-align:center;margin:0;font-size:1.14rem}
+.st-key-welcome [data-testid=stChatInput] {margin:30px 0 19px}
+[data-testid=stChatInput]>div {background:white;box-shadow:0 4px 20px #173c3010;border-radius:22px;border:1px solid #cbdad5;align-items:center;padding:12px}
+[data-testid=stChatInput]>div:focus-within {border-color:var(--pine);box-shadow:0 4px 20px #173c3014}
+[data-testid=stChatInput] textarea {color:var(--ink);font-size:1.08rem;padding-left:10px}
+[data-testid=stChatInput] textarea::placeholder {color:#667874}
+.stApp [data-testid=stChatInputSubmitButton] {width:42px;height:42px;border-radius:50%;background:var(--pine);color:white;opacity:1}
+.stApp [data-testid=stChatInputSubmitButton]:disabled {background:#487c72}
+.st-key-suggestions button[kind] {border-radius:28px;min-height:40px;padding:6px 15px}
+.st-key-suggestions button[kind] p {font-size:.96rem;color:var(--ink)}
+.st-key-suggestions [data-testid=stIconMaterial] {color:var(--pine);font-size:19px}
+.st-key-thread, [data-testid=stBottomBlockContainer] {max-width:775px;margin:auto}
+.st-key-thread {margin-top:48px;gap:22px}
+[data-testid=stChatMessage] {background:transparent;align-items:flex-start;padding:0;color:var(--ink)}
+[data-testid=stChatMessage] [data-testid=stText] {font:400 1.1rem/1.55 "Source Sans",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit}
+[data-testid=stChatMessageAvatarCustom] {background:#e1efea;color:var(--pine)}
+[data-testid=stChatMessage]:has([aria-label="Chat message from user"]) {margin-left:auto;background:#e5f2ee;border-radius:18px;padding:10px 18px;max-width:83%;width:fit-content}
+[data-testid=stChatMessage]:has([aria-label="Chat message from user"])>div:first-child {display:none}
+@media(max-width:768px){
+ [data-testid=stSidebar][data-collapsed=false] {position:absolute;right:0;left:auto;max-width:92vw}
+ [data-testid=stMainBlockContainer] {padding:20px 16px 32px}
+ .brand {margin:auto;width:200px}
+ .terrace {width:218px}
+ .st-key-welcome h1 {font-size:2.05rem}
+ .st-key-welcome p {font-size:1.04rem;text-wrap:balance}
+ .st-key-welcome {margin-top:max(16px,calc(43dvh - 222px))}
+ .st-key-suggestions button[kind] {padding:6px 10px}
+ [data-testid=stChatInput]>div {padding:8px}
+}
+
+[data-testid=stExpandSidebarButton] {position:fixed;right:16px;top:18px;transform:scaleX(-1);color:var(--pine)}
+[data-testid=stSidebarCollapseButton] button {color:var(--secondary)}
+[data-testid=stSidebar] button[kind=secondary]>div {justify-content:flex-start;width:100%}
+.st-key-welcome h1 {margin:0!important}
+
+[data-testid=stHeader] button:not([data-testid=stExpandSidebarButton]) {display:none}
+[data-testid=stSidebar] [data-testid=stCaptionContainer] {opacity:1;color:#445957!important}
+[data-testid=stSidebar] [data-testid=stSidebarCollapseButton] {top:-4px}
+[data-testid=stBottomBlockContainer] {padding:1rem 2rem 2rem;max-width:840px}
+@media(max-width:768px){
+ [data-testid=stBottomBlockContainer] {padding:12px 16px 20px}
+ [data-testid=stSidebar][data-collapsed=false] {left:auto!important;right:0!important}
+}
